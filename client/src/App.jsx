@@ -44,6 +44,8 @@ import PhotoSubmissionPolicy from './pages/PhotoSubmissionPolicy';
 import HelpFaq from './pages/HelpFaq';
 import AboutArborTag from './pages/AboutArborTag';
 import ForParksCities from './pages/ForParksCities';
+import LandscaperDemo from './pages/LandscaperDemo';
+import LandscaperClientPage from './pages/LandscaperClientPage';
 
 // Layout with navbar (for most pages)
 function LayoutWithNavbar() {
@@ -172,6 +174,8 @@ export default function App() {
               {/* Public routes - with navbar */}
               <Route element={<LayoutWithNavbarAndFooter />}>
                 <Route path="/parks" element={<ParkSelector />} />
+                <Route path="/landscaper-demo" element={<LandscaperDemo />} />
+                <Route path="/landscaper-demo/client/:slug" element={<LandscaperClientPage />} />
                 <Route path="/trees" element={<DatabaseEntryRoute />} />
                 <Route path="/database" element={<DatabaseEntryRoute />} />
                 <Route path="/add" element={<AddTree />} />

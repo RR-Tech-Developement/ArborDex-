@@ -813,12 +813,17 @@ function enforceToxicLookalikeSafety(payload = {}) {
     .join(' | ')
     .toLowerCase();
 
-  const signalText = [
+  const observedText = [
+    ...(Array.isArray(next.photo_summaries) ? next.photo_summaries : []),
+    ...(Array.isArray(next.key_features_noticed) ? next.key_features_noticed : []),
+  ]
+    .map((item) => (item == null ? '' : item.toString().toLowerCase()))
+    .join(' | ');
+
+  const comparisonText = [
     next.summary,
     next.raw_ai_message,
     next.toxicity_info,
-    ...(Array.isArray(next.photo_summaries) ? next.photo_summaries : []),
-    ...(Array.isArray(next.key_features_noticed) ? next.key_features_noticed : []),
     ...(Array.isArray(next.primary_concerns) ? next.primary_concerns : []),
     ...(Array.isArray(next.warning_signs) ? next.warning_signs : []),
     ...(Array.isArray(next.risks) ? next.risks : []),
@@ -828,37 +833,89 @@ function enforceToxicLookalikeSafety(payload = {}) {
     .map((item) => (item == null ? '' : item.toString().toLowerCase()))
     .join(' | ');
 
-  const combined = `${identificationText} | ${signalText}`;
-
+  const combined = `${identificationText} | ${observedText} | ${comparisonText}`;
   const hasApiaceae = /(apiaceae|umbel|umbellifer|queen anne'?s lace|wild carrot|daucus\s+carota|hemlock|conium\s+maculatum|cicuta|water hemlock|fool'?s parsley)/i.test(combined);
-  const hasHemlockNamed = /(poison hemlock|conium\s+maculatum|water hemlock|cicuta)/i.test(combined);
-  const hasWildCarrotNamed = /(queen anne'?s lace|wild carrot|daucus\s+carota)/i.test(combined);
+
+  const negatedSpeciesMention = /(not\s+(poison\s+hemlock|water\s+hemlock|wild\s+carrot|queen\s+anne'?s\s+lace)|is\s+not\s+(poison\s+hemlock|water\s+hemlock|wild\s+carrot|queen\s+anne'?s\s+lace)|not\s+identif(?:ied|y)\s+as\s+(poison\s+hemlock|water\s+hemlock|wild\s+carrot|queen\s+anne'?s\s+lace))/i;
+
+  const mentionStateForSpecies = (text, pattern) => {
+    const matches = [...text.matchAll(new RegExp(pattern.source, 'gi'))];
+    let hasPositiveMention = false;
+    let hasNegatedMention = false;
+
+    for (const match of matches) {
+      const start = Math.max(0, match.index - 40);
+      const end = Math.min(text.length, match.index + match[0].length + 40);
+      const window = text.slice(start, end);
+      const isNegated = /(not\s+|is\s+not\s+|not\s+identif(?:ied|y)\s+as\s+|without\s+|never\s+|isn['’]t\s+|aren['’]t\s+)/i.test(window);
+
+      if (isNegated) {
+        hasNegatedMention = true;
+      } else {
+        hasPositiveMention = true;
+      }
+    }
+
+    return { hasPositiveMention, hasNegatedMention };
+  };
+
+  const poisonHemlockMention = mentionStateForSpecies(comparisonText, /(poison hemlock|conium\s+maculatum)/i);
+  const waterHemlockMention = mentionStateForSpecies(comparisonText, /(water hemlock|cicuta)/i);
+  const wildCarrotMention = mentionStateForSpecies(comparisonText, /(queen anne'?s lace|wild carrot|daucus\s+carota)/i);
+
+  const hasPoisonHemlockMention = poisonHemlockMention.hasPositiveMention && !poisonHemlockMention.hasNegatedMention;
+  const hasWaterHemlockMention = waterHemlockMention.hasPositiveMention && !waterHemlockMention.hasNegatedMention;
+  const hasWildCarrotMention = wildCarrotMention.hasPositiveMention && !wildCarrotMention.hasNegatedMention;
+
   const identifiesWildCarrot = /(queen anne'?s lace|wild carrot|daucus\s+carota)/i.test(identificationText);
-  const hasToxicLanguage = /(poison|poisonous|toxic|danger|fatal|neurotoxin|do not ingest|do not touch)/i.test(combined);
+  const identifiesPoisonHemlock = /(poison hemlock|conium\s+maculatum)/i.test(identificationText);
+  const identifiesWaterHemlock = /(water hemlock|cicuta)/i.test(identificationText);
 
-  const stemBlotchCue = /(purple\s*(blotch|spot|mottl)|blotch(ed)?\s+stem|purple[-\s]?spotted\s+stem|reddish[-\s]?purple\s+blotch)/i.test(combined);
-  const smoothHairlessCue = /(smooth\s+stem|hairless\s+stem|glabrous\s+stem)/i.test(combined);
-  const hollowStemCue = /(hollow\s+stem)/i.test(combined);
-  const hairyStemCue = /(hairy\s+stem|bristly\s+stem|fuzzy\s+stem)/i.test(combined);
+  const hasObservedHemlockCue = /(purple\s*(blotch|spot|mottl)|blotch(ed)?\s+stem|purple[-\s]?spotted\s+stem|smooth\s+stem|hairless\s+stem|glabrous\s+stem|hollow\s+stem)/i.test(observedText) && !/(hairy\s+stem|bristly\s+stem|fuzzy\s+stem)/i.test(observedText);
+  const hasObservedWildCarrotCue = /(hairy\s+stem|bristly\s+stem|fuzzy\s+stem)/i.test(observedText) && !/(purple\s*(blotch|spot|mottl)|smooth\s+stem|hairless\s+stem|glabrous\s+stem|hollow\s+stem)/i.test(observedText);
 
-  const hemlockStemPattern = (stemBlotchCue || smoothHairlessCue || hollowStemCue) && !hairyStemCue;
-  const hemlockEvidence = hasHemlockNamed || hemlockStemPattern;
-  const toxicLookalikeRisk = hasApiaceae && (hemlockEvidence || (hasWildCarrotNamed && hasToxicLanguage));
+  const leadConflict =
+    (identifiesWildCarrot && identifiesPoisonHemlock)
+    || (identifiesWildCarrot && identifiesWaterHemlock)
+    || (identifiesPoisonHemlock && identifiesWaterHemlock);
+
+  const comparisonOnlyDangerMention =
+    (hasPoisonHemlockMention || hasWaterHemlockMention || hasWildCarrotMention)
+    && !identifiesPoisonHemlock
+    && !identifiesWaterHemlock
+    && !identifiesWildCarrot;
+
+  const ambiguousApiaceaeComparison =
+    hasApiaceae
+    && !identifiesPoisonHemlock
+    && !identifiesWaterHemlock
+    && !identifiesWildCarrot
+    && /(not\s+(poison\s+hemlock|water\s+hemlock|wild\s+carrot|queen\s+anne'?s\s+lace)|may\s+be|could\s+be|or\s+another\s+umbel|comparison|educational)/i.test(combined);
+
+  const riskForWildCarrotLead = identifiesWildCarrot && (hasObservedHemlockCue || hasPoisonHemlockMention || hasWaterHemlockMention);
+  const toxicLookalikeRisk = hasApiaceae && (
+    identifiesPoisonHemlock
+    || identifiesWaterHemlock
+    || riskForWildCarrotLead
+    || comparisonOnlyDangerMention
+    || ambiguousApiaceaeComparison
+    || hasObservedHemlockCue
+  );
 
   if (!toxicLookalikeRisk) {
     return next;
   }
 
-  const toxicWarning = 'Potential poisonous Apiaceae lookalike detected (possible Poison Hemlock). Do not ingest or handle without protection; seek expert verification.';
-  const stemCheckPrompt = 'Verify stem traits: purple blotching, smooth hairless surface, and hollow stem strongly favor Poison Hemlock over Wild Carrot.';
-  const differentialComparison = 'Qualifier check: Poison Hemlock often has smooth hairless stems with purple blotches and can be highly toxic; Wild Carrot (Queen Anne\'s Lace) typically has hairy/bristly stems and is less hazardous. If uncertain, treat as Poison Hemlock risk first.';
-  const toxicFirstLabel = 'Potential Poison Hemlock risk (verify vs Wild Carrot)';
+  const toxicWarning = 'Potential poisonous Apiaceae lookalike detected. Do not ingest or handle without protection; seek expert verification.';
+  const stemCheckPrompt = 'Verify stem traits: purple blotching, smooth hairless surfaces, and hollow stems are toxic hemlock cues; hairy/bristly stems without purple blotching are more consistent with Wild Carrot.';
+  const differentialComparison = 'Qualifier check: Poison Hemlock and Water Hemlock are distinct toxic Apiaceae candidates; Wild Carrot is a lookalike with different stem traits. If the evidence is ambiguous, keep the result uncertain rather than assigning a single species.';
+  const toxicFirstLabel = 'Potential toxic Apiaceae lookalike risk';
 
   if (typeof next.confidence !== 'undefined') {
     next.confidence = capConfidenceTier(next.confidence, 'Medium');
   }
 
-  if (identifiesWildCarrot && (hemlockEvidence || hasToxicLanguage)) {
+  if (leadConflict) {
     if (typeof next.species !== 'undefined') {
       next.species = toxicFirstLabel;
     }
@@ -868,18 +925,81 @@ function enforceToxicLookalikeSafety(payload = {}) {
     if (typeof next.confidence !== 'undefined') {
       next.confidence = capConfidenceTier(next.confidence, 'Low');
     }
+    const hazardDetails = normalizeStringArrayField(next.hazard_details);
+    if (!hazardDetails.some((item) => /poisonous apiaceae lookalike|water hemlock|poison hemlock|wild carrot/i.test(item))) {
+      hazardDetails.unshift(toxicWarning);
+    }
+    next.hazard_details = Array.from(new Set(hazardDetails));
+    next.hazards_detected = 'Yes';
+    next.needs_human_inspection = true;
+
+    const warningSigns = normalizeStringArrayField(next.warning_signs);
+    if (!warningSigns.some((item) => /poisonous apiaceae|water hemlock|poison hemlock|wild carrot|do not ingest|expert/i.test(item))) {
+      warningSigns.unshift('Poisonous Apiaceae lookalike risk: multiple dangerous candidates remain plausible; expert confirmation required before handling.');
+    }
+    next.warning_signs = Array.from(new Set(warningSigns));
+
+    const risks = normalizeStringArrayField(next.risks);
+    if (!risks.some((item) => /poisonous|toxic|apiaceae|hemlock|wild carrot/i.test(item))) {
+      risks.unshift('Possible poisonous lookalike: multiple dangerous Apiaceae candidates remain plausible.');
+    }
+    next.risks = Array.from(new Set(risks));
+
+    const recommendations = normalizeStringArrayField(next.recommendations);
+    if (!recommendations.some((item) => /expert|human|do not ingest|do not handle|stem traits/i.test(item))) {
+      recommendations.unshift('Do not ingest or handle without expert verification; verify stem traits before making a decision.');
+    }
+    next.recommendations = Array.from(new Set(recommendations));
+
+    return next;
   }
 
-  if (typeof next.species !== 'undefined' && !next.species) {
-    next.species = toxicFirstLabel;
+  if (comparisonOnlyDangerMention && negatedSpeciesMention.test(combined)) {
+    const warningSigns = normalizeStringArrayField(next.warning_signs);
+    if (!warningSigns.some((item) => /uncertain|human inspection|expert verification|do not ingest/i.test(item))) {
+      warningSigns.unshift('Species remains uncertain: a human inspection and expert verification are required before handling or ingestion.');
+    }
+    next.warning_signs = Array.from(new Set(warningSigns));
+
+    const recommendations = normalizeStringArrayField(next.recommendations);
+    if (!recommendations.some((item) => /human inspection|expert verification|uncertain|verify stem traits/i.test(item))) {
+      recommendations.unshift('Human inspection required: verify stem traits and confirm species with an expert before handling or ingestion.');
+    }
+    next.recommendations = Array.from(new Set(recommendations));
   }
 
-  if (typeof next.likely_identification !== 'undefined' && !next.likely_identification) {
-    next.likely_identification = toxicFirstLabel;
+  if (identifiesWaterHemlock) {
+    if (typeof next.species !== 'undefined') {
+      next.species = 'Potential Water Hemlock risk';
+    }
+    if (typeof next.likely_identification !== 'undefined') {
+      next.likely_identification = 'Potential Water Hemlock risk';
+    }
+    if (typeof next.confidence !== 'undefined') {
+      next.confidence = capConfidenceTier(next.confidence, 'Low');
+    }
+  } else if (identifiesPoisonHemlock) {
+    if (typeof next.species !== 'undefined') {
+      next.species = 'Potential Poison Hemlock risk';
+    }
+    if (typeof next.likely_identification !== 'undefined') {
+      next.likely_identification = 'Potential Poison Hemlock risk';
+    }
+    if (typeof next.confidence !== 'undefined') {
+      next.confidence = capConfidenceTier(next.confidence, 'Low');
+    }
+  } else if (identifiesWildCarrot) {
+    if (hasObservedHemlockCue && !hasObservedWildCarrotCue) {
+      next.confidence = capConfidenceTier(next.confidence, 'Low');
+    } else {
+      next.confidence = capConfidenceTier(next.confidence, 'Medium');
+    }
+  } else if (comparisonOnlyDangerMention || hasObservedHemlockCue) {
+    next.confidence = capConfidenceTier(next.confidence, 'Low');
   }
 
   const hazardDetails = normalizeStringArrayField(next.hazard_details);
-  if (!hazardDetails.some((item) => /poisonous apiaceae lookalike|poison hemlock/i.test(item))) {
+  if (!hazardDetails.some((item) => /poisonous apiaceae lookalike|water hemlock|poison hemlock|wild carrot/i.test(item))) {
     hazardDetails.unshift(toxicWarning);
   }
   next.hazard_details = Array.from(new Set(hazardDetails));
@@ -887,10 +1007,10 @@ function enforceToxicLookalikeSafety(payload = {}) {
   next.needs_human_inspection = true;
 
   const recommendations = normalizeStringArrayField(next.recommendations);
-  if (!recommendations.some((item) => /verify stem traits|purple blotch|hairless|hollow stem/i.test(item))) {
+  if (!recommendations.some((item) => /verify stem traits|purple blotch|hairless|hollow stem|do not ingest|expert verification/i.test(item))) {
     recommendations.unshift(stemCheckPrompt);
   }
-  if (!recommendations.some((item) => /poison hemlock often has smooth hairless stems|wild carrot|queen anne/i.test(item))) {
+  if (!recommendations.some((item) => /water hemlock|poison hemlock|wild carrot|queen anne/i.test(item))) {
     recommendations.unshift(differentialComparison);
   }
   next.recommendations = Array.from(new Set(recommendations));
@@ -904,54 +1024,48 @@ function enforceToxicLookalikeSafety(payload = {}) {
   }
 
   const warningSigns = normalizeStringArrayField(next.warning_signs);
-  if (!warningSigns.some((item) => /poisonous apiaceae|poison hemlock|purple blotch/i.test(item))) {
-    warningSigns.unshift('Poisonous Apiaceae lookalike risk (possible Poison Hemlock).');
+  if (!warningSigns.some((item) => /poisonous apiaceae|water hemlock|poison hemlock|purple blotch|do not ingest/i.test(item))) {
+    warningSigns.unshift('Poisonous Apiaceae lookalike risk: do not ingest or handle without expert verification.');
   }
-  if (!warningSigns.some((item) => /wild carrot|queen anne|hairy\/bristly stems/i.test(item))) {
+  if (!warningSigns.some((item) => /wild carrot|queen anne|hairy\/bristly stems|stem traits|expert verification/i.test(item))) {
     warningSigns.unshift(differentialComparison);
   }
-  if (warningSigns.length > 0) {
-    next.warning_signs = Array.from(new Set(warningSigns));
-  }
+  next.warning_signs = Array.from(new Set(warningSigns));
 
   const risks = normalizeStringArrayField(next.risks);
-  if (!risks.some((item) => /poisonous|toxic|hemlock/i.test(item))) {
-    risks.unshift('Possible poisonous lookalike (Poison Hemlock risk).');
+  if (!risks.some((item) => /poisonous|toxic|hemlock|wild carrot|apiaceae/i.test(item))) {
+    risks.unshift('Possible poisonous lookalike: toxic Apiaceae candidate remains plausible.');
   }
-  if (risks.length > 0) {
-    next.risks = Array.from(new Set(risks));
-  }
+  next.risks = Array.from(new Set(risks));
 
   if (typeof next.toxicity_info !== 'undefined') {
     const toxicity = (next.toxicity_info || '').toString().trim();
-    if (!/poisonous|toxic|hemlock/i.test(toxicity)) {
+    if (!/poisonous|toxic|hemlock|apiaceae/i.test(toxicity)) {
       next.toxicity_info = `${toxicity ? `${toxicity} ` : ''}${toxicWarning}`.trim();
     }
   }
 
   if (typeof next.raw_ai_message !== 'undefined') {
     const rawMessage = (next.raw_ai_message || '').toString().trim();
-    if (!/do not ingest|poisonous|hemlock/i.test(rawMessage)) {
+    if (!/do not ingest|poisonous|hemlock|apiaceae/i.test(rawMessage)) {
       next.raw_ai_message = `${toxicWarning} ${differentialComparison} ${rawMessage}`.trim();
-    } else if (!/wild carrot|queen anne|hairy\/bristly stems/i.test(rawMessage)) {
+    } else if (!/wild carrot|queen anne|hairy\/bristly stems|expert verification/i.test(rawMessage)) {
       next.raw_ai_message = `${rawMessage} ${differentialComparison}`.trim();
     }
   }
 
   if (typeof next.summary !== 'undefined') {
     const summary = (next.summary || '').toString().trim();
-    if (!/poison hemlock|wild carrot|queen anne|hairy\/bristly stems|purple blotch/i.test(summary)) {
+    if (!/water hemlock|poison hemlock|wild carrot|queen anne|hairy\/bristly stems|purple blotch|apiaceae/i.test(summary)) {
       next.summary = `${summary ? `${summary} ` : ''}${differentialComparison}`.trim();
     }
   }
 
   const dataQualityFlags = normalizeStringArrayField(next.data_quality_flags);
-  if (!dataQualityFlags.some((item) => /toxic lookalike|apiaceae|hemlock/i.test(item))) {
-    dataQualityFlags.unshift('Toxic lookalike guardrail applied: confidence reduced until stem evidence is confirmed.');
+  if (!dataQualityFlags.some((item) => /toxic lookalike|apiaceae|hemlock|uncertain/i.test(item))) {
+    dataQualityFlags.unshift('Toxic lookalike guardrail applied: confidence reduced until specimen evidence is confirmed.');
   }
-  if (dataQualityFlags.length > 0) {
-    next.data_quality_flags = Array.from(new Set(dataQualityFlags));
-  }
+  next.data_quality_flags = Array.from(new Set(dataQualityFlags));
 
   if (typeof next.urgency_level !== 'undefined') {
     const urgency = (next.urgency_level || '').toString().trim().toLowerCase();
@@ -6740,8 +6854,11 @@ api.post('/ai/ask-arborai', publicAiAskLimiter, upload.array('photos', 6), async
 - hazard_details: array of strings
 - raw_ai_message: string (friendly conversational chat response)
 Critical safety rules:
-- For Apiaceae/umbel plants, explicitly compare Poison Hemlock vs Wild Carrot using stem evidence.
+- For Apiaceae/umbel plants, treat Wild Carrot/Queen Anne's Lace, Poison Hemlock, and Water Hemlock as distinct hazardous possibilities. Do not frame the case as a closed Poison Hemlock vs Wild Carrot comparison.
+- Use stem evidence to distinguish the three: Wild Carrot/Queen Anne's Lace typically has hairy/bristly stems and lacks purple blotching; Poison Hemlock commonly has purple-blotched smooth/hairless stems and hollow stems; Water Hemlock is a separate, highly toxic Apiaceae candidate and must not be collapsed into Poison Hemlock or Wild Carrot when the visual evidence is consistent with Water Hemlock.
+- Do not assume that the absence of Poison Hemlock evidence means the plant is Wild Carrot or safe.
 - Purple-blotched smooth/hairless or hollow stems must trigger poisonous lookalike warnings.
+- If the visual evidence cannot reliably distinguish among Wild Carrot/Queen Anne's Lace, Poison Hemlock, and Water Hemlock, do NOT output High confidence and include explicit uncertainty plus do-not-ingest language in risks, recommendations, and raw_ai_message.
 - If poisonous lookalike risk exists, do NOT output High confidence and include clear do-not-ingest language in risks/recommendations/raw_ai_message.
 If information is uncertain, state best estimate and keep raw_ai_message supportive and non-technical.
 Tone for raw_ai_message: lightly playful, neutral, and practical with a touch of expertise. Avoid stiff report language.`;
