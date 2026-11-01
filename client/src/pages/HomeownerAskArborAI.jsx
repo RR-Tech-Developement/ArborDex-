@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { apiUrl } from '../utils/apiUrl';
 import { useHomeownerAuth } from '../context/HomeownerAuthContext';
+import ArborAiLeafCharacter from '../components/ArborAiLeafCharacter';
 import './HomeownerTheme.css';
 import './AskArborAI.css';
 import './HomeownerAskArborAI.css';
@@ -518,93 +519,102 @@ export default function HomeownerAskArborAI() {
 
   return (
     <main className="ask-page homeowner-shell homeowner-ask-page">
-      <section className="ask-shell homeowner-ask-shell">
-        <header className="ask-header homeowner-ask-header">
-          <div className="ask-header-row homeowner-ask-header-row">
-            <div>
-              <p className="homeowner-ask-kicker">Homeowner's Edition</p>
-              <h1>Ask ArborAI</h1>
-              <p>Scan a plant first, then choose whether to create a new Plant ID or add the scan to an existing one.</p>
-              <div className={`homeowner-limit-badge mt-2 ${atProfileLimit ? 'homeowner-limit-badge-hit' : ''}`}>
-                {atProfileLimit ? `Limit Reached ${activeProfiles}/${profileLimit}` : `Capacity ${activeProfiles}/${profileLimit}`}
+      <div className="homeowner-chat-hero">
+        <div className="homeowner-chat-companion" aria-label="ArborAI companion">
+          <ArborAiLeafCharacter
+            size={260}
+            variant="garden"
+            className="homeowner-leaf-character"
+          />
+        </div>
+
+        <section className="ask-shell homeowner-ask-shell">
+          <header className="ask-header homeowner-ask-header">
+            <div className="ask-header-row homeowner-ask-header-row">
+              <div>
+                <p className="homeowner-ask-kicker">Homeowner's Edition</p>
+                <h1>Ask ArborAI</h1>
+                <p>Scan a plant first, then choose whether to create a new Plant ID or add the scan to an existing one.</p>
+                <div className={`homeowner-limit-badge mt-2 ${atProfileLimit ? 'homeowner-limit-badge-hit' : ''}`}>
+                  {atProfileLimit ? `Limit Reached ${activeProfiles}/${profileLimit}` : `Capacity ${activeProfiles}/${profileLimit}`}
+                </div>
+              </div>
+              <div className="homeowner-ask-header-actions">
+                <button className="homeowner-button-secondary homeowner-ask-back-button" onClick={() => navigate('/')}>Home</button>
+                <button className="homeowner-button-secondary homeowner-ask-back-button" onClick={() => navigate('/homeowners/account')}>
+                  Back to Account
+                </button>
               </div>
             </div>
-            <div className="homeowner-ask-header-actions">
-              <button className="homeowner-button-secondary homeowner-ask-back-button" onClick={() => navigate('/')}>Home</button>
-              <button className="homeowner-button-secondary homeowner-ask-back-button" onClick={() => navigate('/homeowners/account')}>
-                Back to Account
-              </button>
+
+            <div className="homeowner-ask-intro-grid">
+              <div className="homeowner-ask-intro-card">
+                <span className="homeowner-ask-intro-label">Step 1</span>
+                <strong>Upload or take photos</strong>
+                <p>Use one clear photo or a small set that all belong to the same plant.</p>
+              </div>
+              <div className="homeowner-ask-intro-card">
+                <span className="homeowner-ask-intro-label">Step 2</span>
+                <strong>Review the scan</strong>
+                <p>ArborAI returns an identification guess, health score, risks, and next-step notes.</p>
+              </div>
+              <div className="homeowner-ask-intro-card">
+                <span className="homeowner-ask-intro-label">Step 3</span>
+                <strong>Save it where it belongs</strong>
+                <p>Create a new Plant ID or attach the scan to an existing profile in one step.</p>
+              </div>
             </div>
+          </header>
+
+          <div className="ask-chat homeowner-ask-chat" aria-live="polite">
+            {messages.map((message) => (
+              <article
+                key={message.id}
+                className={`ask-message ${message.role === 'user' ? 'ask-user' : 'ask-assistant'}`}
+              >
+                <div className={`ask-bubble homeowner-ask-bubble ${message.role === 'user' ? 'homeowner-ask-bubble-user' : 'homeowner-ask-bubble-assistant'}`}>
+                  {message.text && <p>{message.text}</p>}
+
+                  {message.photos.length > 0 && (
+                    <div className="ask-photo-row">
+                      {message.photos.map((url, index) => (
+                        <img key={`${message.id}-photo-${index}`} src={url} alt="Uploaded plant" />
+                      ))}
+                    </div>
+                  )}
+
+                  {renderDiagnostics(message.diagnostics)}
+
+                  {message.showActions && !message.actionCompleted && (
+                    <div className="ask-action-row homeowner-ask-action-row">
+                      <button type="button" onClick={() => createPlantFromScan(message)} disabled={isActionLoading || atProfileLimit}>
+                        {atProfileLimit ? 'Create New Plant ID (Limit Reached)' : 'Create New Plant ID'}
+                      </button>
+                      <button type="button" onClick={() => openAttachDialog(message)} disabled={isActionLoading}>
+                        Add to Existing Plant ID
+                      </button>
+                      <button type="button" onClick={resetConversation} disabled={isActionLoading}>
+                        Start Over
+                      </button>
+                    </div>
+                  )}
+                </div>
+              </article>
+            ))}
+
+            {isLoading && (
+              <article className="ask-message ask-assistant">
+                <div className="ask-bubble ask-loading">
+                  <span></span>
+                  <span></span>
+                  <span></span>
+                </div>
+              </article>
+            )}
+            <div ref={bottomRef}></div>
           </div>
 
-          <div className="homeowner-ask-intro-grid">
-            <div className="homeowner-ask-intro-card">
-              <span className="homeowner-ask-intro-label">Step 1</span>
-              <strong>Upload or take photos</strong>
-              <p>Use one clear photo or a small set that all belong to the same plant.</p>
-            </div>
-            <div className="homeowner-ask-intro-card">
-              <span className="homeowner-ask-intro-label">Step 2</span>
-              <strong>Review the scan</strong>
-              <p>ArborAI returns an identification guess, health score, risks, and next-step notes.</p>
-            </div>
-            <div className="homeowner-ask-intro-card">
-              <span className="homeowner-ask-intro-label">Step 3</span>
-              <strong>Save it where it belongs</strong>
-              <p>Create a new Plant ID or attach the scan to an existing profile in one step.</p>
-            </div>
-          </div>
-        </header>
-
-        <section className="ask-chat homeowner-ask-chat" aria-live="polite">
-          {messages.map((message) => (
-            <article
-              key={message.id}
-              className={`ask-message ${message.role === 'user' ? 'ask-user' : 'ask-assistant'}`}
-            >
-              <div className={`ask-bubble homeowner-ask-bubble ${message.role === 'user' ? 'homeowner-ask-bubble-user' : 'homeowner-ask-bubble-assistant'}`}>
-                {message.text && <p>{message.text}</p>}
-
-                {message.photos.length > 0 && (
-                  <div className="ask-photo-row">
-                    {message.photos.map((url, index) => (
-                      <img key={`${message.id}-photo-${index}`} src={url} alt="Uploaded plant" />
-                    ))}
-                  </div>
-                )}
-
-                {renderDiagnostics(message.diagnostics)}
-
-                {message.showActions && !message.actionCompleted && (
-                  <div className="ask-action-row homeowner-ask-action-row">
-                    <button type="button" onClick={() => createPlantFromScan(message)} disabled={isActionLoading || atProfileLimit}>
-                      {atProfileLimit ? 'Create New Plant ID (Limit Reached)' : 'Create New Plant ID'}
-                    </button>
-                    <button type="button" onClick={() => openAttachDialog(message)} disabled={isActionLoading}>
-                      Add to Existing Plant ID
-                    </button>
-                    <button type="button" onClick={resetConversation} disabled={isActionLoading}>
-                      Start Over
-                    </button>
-                  </div>
-                )}
-              </div>
-            </article>
-          ))}
-
-          {isLoading && (
-            <article className="ask-message ask-assistant">
-              <div className="ask-bubble ask-loading">
-                <span></span>
-                <span></span>
-                <span></span>
-              </div>
-            </article>
-          )}
-          <div ref={bottomRef}></div>
-        </section>
-
-        <section className="ask-composer homeowner-ask-composer">
+          <section className="ask-composer homeowner-ask-composer">
           {visibleActionError && <p className="ask-error">{visibleActionError}</p>}
 
           <div className="homeowner-ask-composer-note">
@@ -753,6 +763,7 @@ export default function HomeownerAskArborAI() {
           </div>
         )}
       </section>
+      </div>
     </main>
   );
 }

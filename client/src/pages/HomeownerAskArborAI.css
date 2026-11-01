@@ -103,6 +103,71 @@
   color: #fff2cc;
 }
 
+.homeowner-chat-hero {
+  max-width: 1180px;
+  margin: 0 auto;
+  display: flex;
+  align-items: flex-end;
+  justify-content: flex-start;
+  gap: clamp(3rem, 5vw, 5rem);
+  width: 100%;
+}
+
+.homeowner-ask-shell {
+  flex: 1 1 auto;
+  min-width: 0;
+  margin-left: clamp(2rem, 3vw, 4rem);
+}
+
+.homeowner-chat-companion {
+  flex-shrink: 0;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  width: 260px;
+  min-height: 120px;
+  padding-bottom: 0.25rem;
+  margin-left: 0.25rem;
+}
+
+.homeowner-leaf-character {
+  flex-shrink: 0;
+  width: 260px;
+  height: 360px;
+  display: block;
+  filter: drop-shadow(0 6px 14px rgb(33 77 39 / 18%));
+  transform-origin: center bottom;
+  animation: homeowner-leaf-idle 6s ease-in-out infinite alternate;
+}
+
+@keyframes homeowner-leaf-idle {
+  0% {
+    transform: translateY(0) rotate(-1.2deg);
+  }
+  50% {
+    transform: translateY(-8px) rotate(0.8deg);
+  }
+  100% {
+    transform: translateY(0) rotate(-0.5deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .homeowner-leaf-character {
+    animation: none;
+  }
+}
+
+.homeowner-ask-chat {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.homeowner-ask-bubble-assistant {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
 .homeowner-ask-bubble-assistant .ask-diagnostics {
   background: rgb(255 247 220 / 94%);
   border-color: var(--homeowner-ask-border);
@@ -229,7 +294,45 @@
   }
 }
 
+@media (max-width: 520px) {
+  .homeowner-chat-hero {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.75rem;
+  }
+
+  .homeowner-chat-companion {
+    width: auto;
+    min-height: auto;
+    padding-bottom: 0;
+    margin-left: 0;
+  }
+
+  .homeowner-leaf-character {
+    width: 220px;
+    height: 304px;
+  }
+
+  .homeowner-ask-shell {
+    width: 100%;
+    margin-left: 0;
+  }
+
+  .homeowner-ask-bubble-assistant {
+    width: 100%;
+  }
+}
+
 @media (max-width: 720px) {
+  .homeowner-chat-layout {
+    gap: 0.75rem;
+  }
+
+  .homeowner-leaf-character {
+    width: 96px;
+    height: 96px;
+  }
+
   .homeowner-ask-page {
     padding: 0.85rem 0.55rem 1.25rem;
   }
