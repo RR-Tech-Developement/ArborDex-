@@ -36,6 +36,7 @@ import HomeownerUnsavedDiagnostics from './pages/HomeownerUnsavedDiagnostics';
 import HomeownerPlantTagRedirect from './pages/HomeownerPlantTagRedirect';
 import HomeownerQrTagOrders from './pages/HomeownerQrTagOrders';
 import HomeownerAskArborAI from './pages/HomeownerAskArborAI';
+import ArborAiDockExperiment from './components/ArborAiDockExperiment'; // TEMPORARY LOCAL EXPERIMENT
 import HomeownerResetPasswordRequest from './pages/HomeownerResetPasswordRequest';
 import HomeownerResetPassword from './pages/HomeownerResetPassword';
 import StaffSignup from './pages/StaffSignup';
@@ -166,7 +167,7 @@ export default function App() {
               <Route element={<LayoutNoNavbar />}>
                 <Route path="/homeowners/account" element={<HomeownerProtectedRoute><HomeownerAccount /></HomeownerProtectedRoute>} />
                 <Route path="/homeowners/tiers" element={<HomeownerProtectedRoute><HomeownerTierSelection /></HomeownerProtectedRoute>} />
-                <Route path="/homeowners/ask-arborai" element={<HomeownerProtectedRoute><HomeownerAskArborAI /></HomeownerProtectedRoute>} />
+                <Route path="/homeowners/ask-arborai" element={<HomeownerProtectedRoute><ArborAiDockExperiment><HomeownerAskArborAI /></ArborAiDockExperiment></HomeownerProtectedRoute>} />
                 <Route path="/homeowners/plants" element={<HomeownerProtectedRoute><HomeownerPlants /></HomeownerProtectedRoute>} />
                 <Route path="/homeowners/plants/:id" element={<HomeownerProtectedRoute><HomeownerPlantDetail /></HomeownerProtectedRoute>} />
               </Route>
