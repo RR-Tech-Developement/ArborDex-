@@ -58,6 +58,16 @@ export default function HomeownerAskArborAI() {
 
   const atProfileLimit = activeProfiles >= profileLimit;
 
+  const lastAssistantMessage = [...messages].reverse().find((message) => message.role === 'assistant');
+  let characterState = 'idle';
+  if (isLoading) {
+    characterState = 'thinking';
+  } else if (question.trim()) {
+    characterState = 'listening';
+  } else if (lastAssistantMessage?.diagnostics?.hazardsDetected === 'Yes') {
+    characterState = 'alarmed';
+  }
+
   const isAuthErrorMessage = (message) => {
     const text = (message || '').toString().trim().toLowerCase();
     return (
@@ -523,6 +533,7 @@ export default function HomeownerAskArborAI() {
         <div className="homeowner-chat-companion" aria-label="ArborAI companion">
           <ArborAiLeafCharacter
             size={260}
+            state={characterState}
             variant="garden"
             className="homeowner-leaf-character"
           />

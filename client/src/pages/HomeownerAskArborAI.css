@@ -7,13 +7,16 @@
 
 .homeowner-ask-shell {
   max-width: 1080px;
+  height: calc(100vh - 72px - 3.5rem);
+  min-height: 520px;
+  max-height: none;
   border: 1px solid rgb(29 65 29 / 58%);
   background: linear-gradient(145deg, rgb(245 231 168 / 96%) 0%, rgb(215 226 154 / 94%) 48%, rgb(138 168 72 / 90%) 100%);
   box-shadow: 0 24px 44px rgb(19 46 19 / 24%);
 }
 
 .homeowner-ask-header {
-  padding: 1.35rem 1.4rem 1.2rem;
+  padding: 0.9rem 1.2rem 0.85rem;
   background:
     linear-gradient(135deg, rgb(29 65 29 / 96%), rgb(47 92 47 / 94%)),
     linear-gradient(120deg, transparent, rgb(163 244 63 / 12%));
@@ -41,7 +44,7 @@
 }
 
 .homeowner-ask-intro-grid {
-  margin-top: 1.15rem;
+  margin-top: 0.7rem;
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 0.8rem;
@@ -50,7 +53,7 @@
 .homeowner-ask-intro-card {
   border: 1px solid rgb(29 65 29 / 56%);
   border-radius: 14px;
-  padding: 0.85rem 0.9rem;
+  padding: 0.55rem 0.75rem;
   background: linear-gradient(160deg, rgb(244 201 63 / 92%) 0%, rgb(80 118 53 / 94%) 48%, rgb(29 65 29 / 96%) 100%);
   box-shadow: 0 8px 18px rgb(19 46 19 / 16%);
 }
@@ -62,7 +65,9 @@
 }
 
 .homeowner-ask-intro-card p {
-  margin-top: 0.35rem;
+  margin-top: 0.2rem;
+  font-size: 0.82rem;
+  line-height: 1.3;
   color: rgb(255 242 204 / 92%);
 }
 
@@ -136,31 +141,13 @@
   height: 360px;
   display: block;
   filter: drop-shadow(0 6px 14px rgb(33 77 39 / 18%));
-  transform-origin: center bottom;
-  animation: homeowner-leaf-idle 6s ease-in-out infinite alternate;
-}
-
-@keyframes homeowner-leaf-idle {
-  0% {
-    transform: translateY(0) rotate(-1.2deg);
-  }
-  50% {
-    transform: translateY(-8px) rotate(0.8deg);
-  }
-  100% {
-    transform: translateY(0) rotate(-0.5deg);
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .homeowner-leaf-character {
-    animation: none;
-  }
 }
 
 .homeowner-ask-chat {
-  flex: 1 1 auto;
+  flex: 1 1 0;
   min-width: 0;
+  min-height: 150px;
+  max-height: none;
 }
 
 .homeowner-ask-bubble-assistant {
@@ -257,7 +244,7 @@
 }
 
 .homeowner-ask-textarea {
-  min-height: 88px;
+  min-height: 64px;
   border: 2px solid rgb(29 65 29 / 24%);
   background: rgb(255 251 236 / 94%);
   color: #4a2509;
@@ -324,6 +311,16 @@
 }
 
 @media (max-width: 720px) {
+  .homeowner-ask-shell {
+    height: auto;
+    min-height: 0;
+  }
+
+  .homeowner-ask-chat {
+    flex: 1 1 auto;
+    min-height: 45vh;
+  }
+
   .homeowner-chat-layout {
     gap: 0.75rem;
   }

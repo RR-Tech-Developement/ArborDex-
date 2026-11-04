@@ -1,0 +1,352 @@
+/* ArborAI leaf character: all motion lives here, none inside the SVG file.
+   The React component sets data-state on .arborai-leaf and this file does the rest.
+
+   States: idle | listening | thinking | talking | happy | cautious | alarmed
+   Each state is just a handful of numbers (the --variables right below).
+   Want a bigger head tilt or a livelier wave? Change a number, not the art. */
+
+@property --limb {
+  syntax: '<number>';
+  inherits: true;
+  initial-value: 1;
+}
+
+.arborai-leaf {
+  /* ---- pose numbers (idle is the default) ---- */
+  --limb: 1;            /* how much the arms swing: 0 = still, 1 = normal, 2 = big */
+  --lean: 0deg;         /* whole-body tilt, positive = leans right (toward the chat) */
+  --brow-l-y: 0px;      /* negative = raised */
+  --brow-r-y: 0px;
+  --brow-l-rot: 0deg;
+  --brow-r-rot: 0deg;
+  --pupil-x: 0px;       /* where the eyes look */
+  --pupil-y: 0px;
+  --eye-x: 1;           /* eye size, 1 = normal */
+  --eye-y: 1;
+  --mouth-x: 1;         /* mouth width, 1 = the smile in the art */
+  --mouth-y: 1;         /* mouth openness, 1 = the smile in the art */
+  --mouth-dx: 0px;
+  --shrink: 1;          /* shrinking back from something: 1 = normal, 0.95 = cowering */
+
+  display: block;
+  pointer-events: none;
+  user-select: none;
+  transition: --limb 0.8s ease;
+}
+
+.arborai-leaf .arborai-svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible; /* hops and sways are allowed to leave the box a little */
+}
+
+/* every moving part rotates/scales around a point in the drawing, not its own box */
+.arborai-leaf :is(
+  .ai-lean, .ai-hop, .ai-sway, .ai-breathe, .ai-brow, .ai-eye, .ai-blink,
+  .ai-mouth, .ai-talk, .ai-arm-left, .ai-arm-right, .ai-forearm-right, .ai-hand-right
+) {
+  transform-box: view-box;
+}
+
+/* ================= body motion ================= */
+
+.arborai-leaf .ai-lean {
+  transform-origin: 380px 940px; /* feet */
+  transform: rotate(var(--lean)) scale(var(--shrink));
+  transition: transform 0.7s ease;
+}
+
+.arborai-leaf .ai-sway {
+  transform-origin: 380px 490px;
+  animation: ai-sway 10s ease-in-out infinite alternate;
+}
+
+.arborai-leaf .ai-breathe {
+  transform-origin: 380px 880px;
+  animation: ai-breathe 5s ease-in-out infinite alternate;
+}
+
+@keyframes ai-sway {
+  0%   { transform: rotate(-1.5deg) translateX(-4px); }
+  50%  { transform: rotate(1.2deg) translateX(3px); }
+  100% { transform: rotate(-1.5deg) translateX(-4px); }
+}
+
+@keyframes ai-breathe {
+  from { transform: scale(1, 1); }
+  to   { transform: scale(1.004, 1.014); }
+}
+
+/* happy: two little hops.  talking: a tiny bob on the beat. */
+.arborai-leaf[data-state='happy'] .ai-hop {
+  animation: ai-hop 1.5s ease-in-out infinite;
+}
+
+.arborai-leaf[data-state='talking'] .ai-hop {
+  animation: ai-bob 0.5s ease-in-out infinite alternate;
+}
+
+@keyframes ai-hop {
+  0%, 36%, 70%, 100% { transform: translateY(0); }
+  18% { transform: translateY(-26px); }
+  54% { transform: translateY(-14px); }
+}
+
+@keyframes ai-bob {
+  from { transform: translateY(0); }
+  to   { transform: translateY(-3px); }
+}
+
+/* ================= arms (your original swing, scaled by --limb) ================= */
+
+.arborai-leaf .ai-arm-left {
+  transform-origin: 250px 560px;
+  animation: ai-arm-left 3.1s ease-in-out infinite alternate;
+}
+
+.arborai-leaf .ai-arm-right {
+  transform-origin: 512px 530px;
+  animation: ai-arm-right 4s ease-in-out infinite;
+}
+
+.arborai-leaf .ai-forearm-right {
+  transform-origin: 582px 598px;
+  animation: ai-forearm-right 4s ease-in-out infinite;
+}
+
+.arborai-leaf .ai-hand-right {
+  transform-origin: 695px 570px;
+  animation: ai-hand-right 4s ease-in-out infinite;
+}
+
+@keyframes ai-arm-left {
+  0%, 100% { transform: rotate(calc(var(--limb) * 6deg)); }
+  50%      { transform: rotate(calc(var(--limb) * -3.6deg)); }
+}
+
+@keyframes ai-arm-right {
+  0%, 100% { transform: rotate(calc(var(--limb) * 5.2deg)); }
+  50%      { transform: rotate(calc(var(--limb) * -3.6deg)); }
+}
+
+@keyframes ai-forearm-right {
+  0%, 100% { transform: rotate(calc(var(--limb) * -10deg)); }
+  50%      { transform: rotate(calc(var(--limb) * 10deg)); }
+}
+
+@keyframes ai-hand-right {
+  0%, 100% { transform: rotate(calc(var(--limb) * -6deg)); }
+  50%      { transform: rotate(calc(var(--limb) * 6deg)); }
+}
+
+/* ================= face ================= */
+
+.arborai-leaf .ai-brow-left {
+  transform-origin: 338px 290px;
+  transform: translateY(var(--brow-l-y)) rotate(var(--brow-l-rot));
+  transition: transform 0.45s ease;
+}
+
+.arborai-leaf .ai-brow-right {
+  transform-origin: 422px 290px;
+  transform: translateY(var(--brow-r-y)) rotate(var(--brow-r-rot));
+  transition: transform 0.45s ease;
+}
+
+.arborai-leaf .ai-eye-left {
+  transform-origin: 340px 336px;
+  transform: scale(var(--eye-x), var(--eye-y));
+  transition: transform 0.45s ease;
+}
+
+.arborai-leaf .ai-eye-right {
+  transform-origin: 420px 336px;
+  transform: scale(var(--eye-x), var(--eye-y));
+  transition: transform 0.45s ease;
+}
+
+.arborai-leaf .ai-eye-left .ai-blink  { transform-origin: 340px 336px; }
+.arborai-leaf .ai-eye-right .ai-blink { transform-origin: 420px 336px; }
+
+.arborai-leaf .ai-blink {
+  animation: ai-blink 5.2s ease-in-out infinite;
+}
+
+@keyframes ai-blink {
+  0%, 90%, 100% { transform: scaleY(1); }
+  93%           { transform: scaleY(0.08); }
+}
+
+.arborai-leaf .ai-pupil {
+  transform: translate(var(--pupil-x), var(--pupil-y));
+  transition: transform 0.5s ease;
+}
+
+/* ================= mouth =================
+   .ai-mouth holds the pose for the current state.
+   .ai-talk is the up-and-down loop used while talking without real lip-sync. */
+
+.arborai-leaf .ai-mouth {
+  transform-origin: 380px 418px; /* the top lip, so the mouth opens downward */
+  transform: translateX(var(--mouth-dx)) scale(var(--mouth-x), var(--mouth-y));
+  transition: transform 0.45s ease;
+}
+
+.arborai-leaf .ai-talk {
+  transform-origin: 380px 418px;
+}
+
+.arborai-leaf[data-state='talking'] .ai-talk {
+  animation: ai-talk 0.95s ease-in-out infinite;
+}
+
+@keyframes ai-talk {
+  0%, 100% { transform: scale(1, 1); }
+  14% { transform: scale(0.92, 0.45); }
+  28% { transform: scale(0.96, 1.1); }
+  42% { transform: scale(0.86, 0.3); }
+  58% { transform: scale(1.02, 0.9); }
+  72% { transform: scale(0.9, 0.5); }
+  86% { transform: scale(0.97, 1.05); }
+}
+
+/* Real lip-sync (voice step): the code sets --mouth-open and --mouth-wide
+   on .arborai-leaf many times a second and the mouth follows them. */
+.arborai-leaf[data-lipsync='on'] .ai-talk {
+  animation: none;
+}
+
+.arborai-leaf[data-lipsync='on'] .ai-mouth {
+  transform: scale(var(--mouth-wide, 1), var(--mouth-open, 1));
+  transition: transform 70ms linear;
+}
+
+/* ================= the states ================= */
+
+.arborai-leaf[data-state='listening'] {
+  --limb: 0.25;
+  --lean: 3deg;
+  --brow-l-y: -6px;
+  --brow-r-y: -6px;
+  --pupil-x: 5px;
+  --pupil-y: -1px;
+  --eye-x: 1.08;
+  --eye-y: 1.08;
+  --mouth-x: 0.9;
+  --mouth-y: 0.55;
+}
+
+.arborai-leaf[data-state='thinking'] {
+  --limb: 0.15;
+  --lean: -3.5deg;
+  --brow-l-y: -10px;
+  --brow-l-rot: -6deg;
+  --brow-r-y: 3px;
+  --pupil-x: 6px;
+  --pupil-y: -7px;
+  --mouth-x: 0.7;
+  --mouth-y: 0.38;
+  --mouth-dx: 10px;
+}
+
+.arborai-leaf[data-state='talking'] {
+  --limb: 0.55;
+  --lean: 1deg;
+  --brow-l-y: -3px;
+  --brow-r-y: -3px;
+}
+
+.arborai-leaf[data-state='happy'] {
+  --limb: 1.7;
+  --brow-l-y: -9px;
+  --brow-r-y: -9px;
+  --pupil-y: -1px;
+  --eye-x: 1.04;
+  --eye-y: 0.82;
+  --mouth-x: 1.1;
+  --mouth-y: 1.15;
+}
+
+/* cautious: "careful with this one."  Worried brows (inner ends lifted), wide eyes
+   that scan side to side, a tight little mouth, leaning slightly back. */
+.arborai-leaf[data-state='cautious'] {
+  --limb: 0.1;
+  --lean: -3deg;
+  --shrink: 0.98;
+  --brow-l-y: -6px;
+  --brow-l-rot: -24deg;
+  --brow-r-y: -6px;
+  --brow-r-rot: 24deg;
+  --eye-x: 1.1;
+  --eye-y: 1.1;
+  --mouth-x: 0.6;
+  --mouth-y: 0.3;
+}
+
+.arborai-leaf[data-state='cautious'] .ai-pupil {
+  animation: ai-glance 3.6s ease-in-out infinite;
+}
+
+@keyframes ai-glance {
+  0%, 100% { transform: translate(-4px, 0); }
+  50%      { transform: translate(5px, 0); }
+}
+
+/* alarmed: "this one is dangerous."  Everything cautious does, but more: brows steeply
+   slanted, eyes huge and fixed, a gritted-teeth grimace, cowering back and trembling. */
+.arborai-leaf[data-state='alarmed'] {
+  --limb: 0.05;
+  --lean: -5deg;
+  --shrink: 0.95;
+  --brow-l-y: -10px;
+  --brow-l-rot: -32deg;
+  --brow-r-y: -10px;
+  --brow-r-rot: 32deg;
+  --eye-x: 1.2;
+  --eye-y: 1.2;
+  --mouth-x: 0.95;
+  --mouth-y: 0.5;
+}
+
+.arborai-leaf[data-state='alarmed'] .ai-hop {
+  animation: ai-tremble 0.14s linear infinite alternate;
+}
+
+@keyframes ai-tremble {
+  from { transform: translateX(-1.5px); }
+  to   { transform: translateX(1.5px); }
+}
+
+/* face flush: a soft red tint over the face. Invisible normally, fades in when alarmed.
+   Raise 0.75 for redder, lower it for subtler. */
+.arborai-leaf .ai-flush {
+  opacity: 0;
+  transition: opacity 0.9s ease;
+}
+
+.arborai-leaf[data-state='alarmed'] .ai-flush {
+  opacity: 0.75;
+}
+
+/* ================= respect "reduce motion" ================= */
+
+@media (prefers-reduced-motion: reduce) {
+  .arborai-leaf .ai-sway,
+  .arborai-leaf .ai-breathe,
+  .arborai-leaf .ai-hop,
+  .arborai-leaf .ai-blink,
+  .arborai-leaf .ai-talk,
+  .arborai-leaf .ai-pupil,
+  .arborai-leaf .ai-arm-left,
+  .arborai-leaf .ai-arm-right,
+  .arborai-leaf .ai-forearm-right,
+  .arborai-leaf .ai-hand-right {
+    animation: none !important;
+  }
+
+  .arborai-leaf,
+  .arborai-leaf * {
+    transition: none !important;
+  }
+}

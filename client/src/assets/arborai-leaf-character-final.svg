@@ -1,0 +1,253 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 980" preserveAspectRatio="xMidYMax meet" class="arborai-svg" focusable="false" aria-hidden="true">
+
+  <defs>
+    <linearGradient id="ai-leafBody" x1="220" y1="90" x2="520" y2="820" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#fbffeb"/>
+      <stop offset="0.14" stop-color="#edf9b4"/>
+      <stop offset="0.34" stop-color="#d5ef8e"/>
+      <stop offset="0.56" stop-color="#83c868"/>
+      <stop offset="0.78" stop-color="#3ca15d"/>
+      <stop offset="1" stop-color="#1d6f43"/>
+    </linearGradient>
+    <linearGradient id="ai-leafUpperGlow" x1="270" y1="90" x2="500" y2="360" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#ffffff" stop-opacity="0.98"/>
+      <stop offset="0.26" stop-color="#f8ffe1" stop-opacity="0.82"/>
+      <stop offset="0.6" stop-color="#e3f2ae" stop-opacity="0.24"/>
+      <stop offset="1" stop-color="#e3f2ae" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="ai-leafSideShade" x1="180" y1="170" x2="560" y2="780" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#d5ee9a" stop-opacity="0.08"/>
+      <stop offset="0.42" stop-color="#60b067" stop-opacity="0.2"/>
+      <stop offset="0.74" stop-color="#2d7a4f" stop-opacity="0.36"/>
+      <stop offset="1" stop-color="#0d4d35" stop-opacity="0.58"/>
+    </linearGradient>
+    <linearGradient id="ai-veinGrad" x1="380" y1="40" x2="380" y2="860" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#fffef7"/>
+      <stop offset="0.16" stop-color="#f9ffe6"/>
+      <stop offset="0.46" stop-color="#ecf8c2"/>
+      <stop offset="0.7" stop-color="#d9eea8"/>
+      <stop offset="1" stop-color="#b8de80"/>
+    </linearGradient>
+    <linearGradient id="ai-veinShadow" x1="380" y1="80" x2="380" y2="820" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#b8d67d" stop-opacity="0"/>
+      <stop offset="0.48" stop-color="#b8d67d" stop-opacity="0.15"/>
+      <stop offset="1" stop-color="#0d4a31" stop-opacity="0.24"/>
+    </linearGradient>
+    <radialGradient id="ai-eyeWhite" cx="0.45" cy="0.42" r="0.7">
+      <stop offset="0" stop-color="#ffffff"/>
+      <stop offset="0.55" stop-color="#ffffff"/>
+      <stop offset="1" stop-color="#cfe3d2"/>
+    </radialGradient>
+    <linearGradient id="ai-eyeLidShadow" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#1d5a3a" stop-opacity="0.5"/>
+      <stop offset="0.4" stop-color="#1d5a3a" stop-opacity="0.12"/>
+      <stop offset="0.6" stop-color="#1d5a3a" stop-opacity="0"/>
+    </linearGradient>
+    <radialGradient id="ai-irisGrad" cx="0.4" cy="0.32" r="0.8">
+      <stop offset="0" stop-color="#c4f59a"/>
+      <stop offset="0.45" stop-color="#6fd04f"/>
+      <stop offset="1" stop-color="#2a8238"/>
+    </radialGradient>
+    <linearGradient id="ai-mouthInterior" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#150a0d"/>
+      <stop offset="0.6" stop-color="#3b1822"/>
+      <stop offset="1" stop-color="#5c2535"/>
+    </linearGradient>
+    <radialGradient id="ai-tongueGrad" cx="0.5" cy="0.75" r="0.8">
+      <stop offset="0" stop-color="#ff94ad"/>
+      <stop offset="0.6" stop-color="#ef5b7e"/>
+      <stop offset="1" stop-color="#c43761"/>
+    </radialGradient>
+    <linearGradient id="ai-teethGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffffff"/>
+      <stop offset="1" stop-color="#dfe5d6"/>
+    </linearGradient>
+    <filter id="ai-softShadow" x="-20%" y="-20%" width="140%" height="160%">
+      <feGaussianBlur stdDeviation="3"/>
+    </filter>
+    <radialGradient id="ai-flushGrad" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#ff4f6d" stop-opacity="0.85"/>
+      <stop offset="0.55" stop-color="#ff4f6d" stop-opacity="0.5"/>
+      <stop offset="1" stop-color="#ff4f6d" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+
+  <!-- ai-lean: state pose (tilt).  ai-hop: happy hop / talking bob.
+       ai-sway: slow side-to-side.  ai-breathe: gentle breathing. -->
+  <g class="ai-lean">
+    <g class="ai-hop">
+      <g class="ai-sway">
+        <g class="ai-breathe">
+
+    <path
+      d="M380 20
+         C418 58 448 94 484 130
+         C518 164 548 196 566 224
+         C584 256 596 300 608 344
+         C618 382 623 410 624 428
+         C624 452 618 484 616 494
+         C619 523 622 548 620 565
+         C608 607 592 646 570 694
+         C553 732 529 766 501 798
+         C474 830 447 855 416 858
+         C394 860 385 874 380 886
+         C375 874 366 860 344 858
+         C313 855 286 830 259 798
+         C231 766 207 732 190 694
+         C168 646 152 607 140 565
+         C138 548 141 523 144 494
+         C142 484 136 452 136 428
+         C137 410 142 382 152 344
+         C164 300 176 256 194 224
+         C212 196 242 164 276 130
+         C312 94 342 58 380 20 Z"
+      fill="url(#ai-leafBody)"
+      stroke="#1a5d3a"
+      stroke-width="8"
+      stroke-linejoin="round"
+    />
+
+    <path
+      d="M380 20
+         C418 58 448 94 484 130
+         C518 164 548 196 566 224
+         C584 256 596 300 608 344
+         C618 382 623 410 624 428
+         C624 452 618 484 616 494
+         C619 523 622 548 620 565
+         C608 607 592 646 570 694
+         C553 732 529 766 501 798
+         C474 830 447 855 416 858
+         C394 860 385 874 380 886
+         C375 874 366 860 344 858
+         C313 855 286 830 259 798
+         C231 766 207 732 190 694
+         C168 646 152 607 140 565
+         C138 548 141 523 144 494
+         C142 484 136 452 136 428
+         C137 410 142 382 152 344
+         C164 300 176 256 194 224
+         C212 196 242 164 276 130
+         C312 94 342 58 380 20 Z"
+      fill="url(#ai-leafSideShade)"
+      opacity="0.8"
+    />
+
+    <path d="M380 90
+             C438 120 494 160 536 216
+             C570 260 584 318 584 392
+             C560 324 520 280 474 238
+             C434 202 404 152 380 90 Z"
+          fill="url(#ai-leafUpperGlow)"
+          opacity="0.96"/>
+
+    <g id="ai-veins" fill="none" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M380 70 C380 170 380 260 380 820" stroke="url(#ai-veinGrad)" stroke-width="9"/>
+      <path d="M380 70 C380 170 380 260 380 820" stroke="url(#ai-veinShadow)" stroke-width="3.2" opacity="0.8"/>
+      <path d="M380 120 C352 162 324 200 294 240 C270 272 246 298 224 330" stroke="#edf7d3" stroke-width="5.8" opacity="0.86"/>
+      <path d="M380 120 C408 162 436 200 466 240 C490 272 514 298 536 330" stroke="#edf7d3" stroke-width="5.8" opacity="0.86"/>
+      <path d="M380 244 C352 282 326 318 294 360 C268 392 245 428 222 468" stroke="#e0ef9a" stroke-width="5.1" opacity="0.82"/>
+      <path d="M380 244 C408 282 434 318 466 360 C492 392 515 428 538 468" stroke="#e0ef9a" stroke-width="5.1" opacity="0.82"/>
+      <path d="M380 372 C351 410 322 448 292 490 C270 522 246 550 224 580" stroke="#d4ea9b" stroke-width="4.6" opacity="0.76"/>
+      <path d="M380 372 C409 410 438 448 468 490 C490 522 514 550 536 580" stroke="#d4ea9b" stroke-width="4.6" opacity="0.76"/>
+    </g>
+
+    <!-- ai-flush: red face tint, invisible until the alarmed state fades it in -->
+    <ellipse class="ai-flush" cx="380" cy="372" rx="140" ry="122" fill="url(#ai-flushGrad)"/>
+
+    <g id="ai-left-eyebrow" class="ai-brow ai-brow-left" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M316 299 C323 285, 342 279, 360 289" fill="none" stroke="#0d4a31" stroke-width="5" opacity="0.28" filter="url(#ai-softShadow)"/>
+      <path d="M316 296 C323 282, 342 276, 360 286" fill="none" stroke="#244f3f" stroke-width="4.5"/>
+    </g>
+
+    <g id="ai-right-eyebrow" class="ai-brow ai-brow-right" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M400 289 C418 279, 437 285, 444 299" fill="none" stroke="#0d4a31" stroke-width="5" opacity="0.28" filter="url(#ai-softShadow)"/>
+      <path d="M400 286 C418 276, 437 282, 444 296" fill="none" stroke="#244f3f" stroke-width="4.5"/>
+    </g>
+
+    <g id="ai-left-eye" class="ai-eye ai-eye-left" stroke-linecap="round" stroke-linejoin="round">
+      <g class="ai-blink">
+      <clipPath id="ai-left-eye-clip"><path d="M315 338 A25 29 0 0 1 365 338 C365 351 354 358 340 358 C326 358 315 351 315 338 Z"/></clipPath>
+      <path d="M315 338 A25 29 0 0 1 365 338 C365 351 354 358 340 358 C326 358 315 351 315 338 Z" fill="#0d4a31" opacity="0.35" filter="url(#ai-softShadow)" transform="translate(1 4)"/>
+      <path d="M315 338 A25 29 0 0 1 365 338 C365 351 354 358 340 358 C326 358 315 351 315 338 Z" fill="url(#ai-eyeWhite)" stroke="#2e5948" stroke-width="3.2"/>
+      <g clip-path="url(#ai-left-eye-clip)">
+        <g class="ai-pupil"><circle cx="340" cy="340" r="17" fill="url(#ai-irisGrad)" stroke="#2e5948" stroke-width="2"/>
+        <circle cx="340" cy="340" r="8.5" fill="#1a1f24"/>
+        <circle cx="346" cy="334" r="4.2" fill="#ffffff"/>
+        <circle cx="335" cy="347" r="2" fill="#ffffff" opacity="0.85"/></g>
+        <rect x="313" y="307" width="54" height="52" fill="url(#ai-eyeLidShadow)"/>
+      </g>
+      </g>
+    </g>
+
+    <g id="ai-right-eye" class="ai-eye ai-eye-right" stroke-linecap="round" stroke-linejoin="round">
+      <g class="ai-blink">
+      <clipPath id="ai-right-eye-clip"><path d="M395 338 A25 29 0 0 1 445 338 C445 351 434 358 420 358 C406 358 395 351 395 338 Z"/></clipPath>
+      <path d="M395 338 A25 29 0 0 1 445 338 C445 351 434 358 420 358 C406 358 395 351 395 338 Z" fill="#0d4a31" opacity="0.35" filter="url(#ai-softShadow)" transform="translate(1 4)"/>
+      <path d="M395 338 A25 29 0 0 1 445 338 C445 351 434 358 420 358 C406 358 395 351 395 338 Z" fill="url(#ai-eyeWhite)" stroke="#2e5948" stroke-width="3.2"/>
+      <g clip-path="url(#ai-right-eye-clip)">
+        <g class="ai-pupil"><circle cx="420" cy="340" r="17" fill="url(#ai-irisGrad)" stroke="#2e5948" stroke-width="2"/>
+        <circle cx="420" cy="340" r="8.5" fill="#1a1f24"/>
+        <circle cx="426" cy="334" r="4.2" fill="#ffffff"/>
+        <circle cx="415" cy="347" r="2" fill="#ffffff" opacity="0.85"/></g>
+        <rect x="393" y="307" width="54" height="52" fill="url(#ai-eyeLidShadow)"/>
+      </g>
+      </g>
+    </g>
+
+    <g id="ai-mouth" class="ai-mouth">
+      <g class="ai-talk" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M330 414 Q380 430 430 414 Q426 470 380 474 Q334 470 330 414 Z" fill="#0d4a31" opacity="0.35" filter="url(#ai-softShadow)" transform="translate(0 5)"/>
+      <path d="M330 414 Q380 430 430 414 Q426 470 380 474 Q334 470 330 414 Z" fill="url(#ai-mouthInterior)" stroke="#2a1a1f" stroke-width="2.5" vector-effect="non-scaling-stroke"/>
+      <path d="M350 456 Q380 438 410 456 Q400 468 380 469 Q360 468 350 456 Z" fill="url(#ai-tongueGrad)" stroke="none"/>
+      <ellipse cx="380" cy="455" rx="12" ry="3" fill="#ffffff" opacity="0.3"/>
+      <path d="M334 417 Q380 432 426 417 L424 429 Q380 442 336 429 Z" fill="url(#ai-teethGrad)" stroke="none"/>
+      <path d="M336 429 Q380 442 424 429" fill="none" stroke="#1a0e12" stroke-width="2" opacity="0.35"/>
+    </g>
+      </g>
+
+  <g id="ai-left-arm" stroke="#0b2218" stroke-linecap="round" stroke-linejoin="round" fill="none">
+    <g id="ai-left-arm-rig" class="ai-arm-left">
+      <path d="M248 560 C225 594, 201 630, 182 670 C170 695, 161 720, 157 743" stroke-width="6.3"/>
+      <g id="ai-left-hand" transform="translate(-8 0)">
+        <path d="M148 743 C145 739, 137 737, 129 738 C121 739, 115 743, 117 750 C119 758, 128 762, 139 761 C147 760, 154 757, 161 753 C168 749, 169 746, 165 744 C161 742, 157 742, 153 743 C151 744, 149 744, 148 743 Z" fill="#0b2218" stroke="none"/>
+      </g>
+    </g>
+  </g>
+
+  <g id="ai-right-arm" stroke="#0b2218" stroke-linecap="round" stroke-linejoin="round" fill="none">
+    <g id="ai-right-arm-rig" class="ai-arm-right">
+      <path d="M512 530 C538 548, 559 572, 582 598" stroke-width="6.3"/>
+
+      <g id="ai-right-forearm-rig" class="ai-forearm-right">
+        <path d="M582 598 C615 587, 660 580, 695 570" stroke-width="6.3"/>
+
+        <g id="ai-right-hand-rig" class="ai-hand-right">
+          <g transform="translate(-9 12)">
+            <g transform="rotate(180 710 558)">
+              <path d="M724 558 C714 547, 707 545, 699 546 C691 547, 686 551, 688 558 C690 566, 699 570, 710 569 C718 568, 725 565, 730 560 C735 555, 734 552, 719 551 Z" fill="#0b2218" stroke="none"/>
+            </g>
+          </g>
+        </g>
+      </g>
+    </g>
+  </g>
+        </g>
+      </g>
+
+  <g id="ai-left-leg" stroke="#0b2218" stroke-linecap="round" stroke-linejoin="round" fill="none">
+    <g id="ai-left-leg-rig" class="ai-leg-left">
+      <path d="M330 760 L267 884 L286 924" stroke-width="6.3"/>
+      <path d="M286 924 C274 930, 264 937, 258 946 C254 953, 257 960, 266 964 C279 969, 295 968, 307 962 C314 958, 317 952, 315 946 C311 938, 300 930, 286 924 Z" fill="#0b2218" stroke="none"/>
+    </g>
+  </g>
+
+  <g id="ai-right-leg" stroke="#0b2218" stroke-linecap="round" stroke-linejoin="round" fill="none">
+    <g id="ai-right-leg-rig" class="ai-leg-right">
+      <path d="M430 760 L448 838 L474 924" stroke-width="6.3"/>
+      <path d="M474 924 C486 930, 496 937, 502 946 C506 953, 503 960, 494 964 C481 969, 465 968, 453 962 C446 958, 443 952, 445 946 C449 938, 460 930, 474 924 Z" fill="#0b2218" stroke="none"/>
+    </g>
+  </g>
+    </g>
+  </g>
+</svg>
