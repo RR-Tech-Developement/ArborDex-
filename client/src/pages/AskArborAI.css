@@ -385,3 +385,186 @@
     justify-content: flex-start;
   }
 }
+
+/* Shared Ask ArborAI character display */
+.ask-character-pair {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(1rem, 6vw, 3rem);
+  width: 100%;
+  max-width: 420px;
+  margin: 0.25rem auto 0;
+  min-height: 130px;
+}
+
+@media (max-width: 480px) {
+  .ask-character-pair {
+    gap: 0.5rem;
+  }
+}
+/* Sprout beside the shared Ask ArborAI conversation */
+.ask-content-layout {
+  display: grid;
+  grid-template-columns: 240px minmax(0, 1fr);
+  flex: 1 1 auto;
+  min-height: 0;
+}
+
+.ask-character-side {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+
+.ask-conversation {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+}
+
+@media (max-width: 800px) {
+  .ask-content-layout {
+    display: block;
+    position: relative;
+    min-height: 0;
+  }
+
+  .ask-character-side {
+    position: absolute;
+    top: 0.5rem;
+    right: 0.5rem;
+    z-index: 1;
+    width: 125px;
+    height: 125px;
+    opacity: 0.92;
+    pointer-events: none;
+  }
+
+  .ask-conversation {
+    min-height: 0;
+  }
+
+  .ask-chat {
+    padding-top: 5.5rem;
+  }
+}
+/* Ask ArborAI responsive character and conversation layout */
+.ask-page {
+  height: calc(100dvh - 72px);
+  min-height: 0;
+  padding: 1rem;
+  overflow: hidden;
+  box-sizing: border-box;
+}
+
+.ask-stage {
+  width: min(100%, 1440px);
+  height: 100%;
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: minmax(280px, 340px) minmax(0, 1080px);
+  gap: 1.25rem;
+  align-items: stretch;
+}
+
+.ask-character-side {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+  overflow: visible;
+  pointer-events: none;
+}
+
+.ask-shell {
+  width: 100%;
+  max-width: 1080px;
+  height: 100%;
+  max-height: none;
+  min-height: 0;
+  margin: 0;
+}
+
+.ask-content-layout {
+  display: flex;
+  flex: 1 1 auto;
+  min-height: 0;
+}
+
+.ask-conversation {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+}
+
+.ask-chat {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior-y: contain;
+}
+
+.ask-composer {
+  flex: 0 0 auto;
+  position: relative;
+}
+
+@media (max-width: 800px) {
+  .ask-page {
+    height: calc(100dvh - 72px);
+    min-height: 0;
+    padding: 0.5rem;
+    overflow: hidden;
+  }
+
+  .ask-stage {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    height: 100%;
+  }
+
+  .ask-character-side {
+    flex: 0 0 170px;
+    height: 170px;
+    overflow: visible;
+  }
+
+  .ask-character-side .arborai-animated {
+    transform: scale(0.78);
+    transform-origin: center;
+  }
+
+  .ask-shell {
+    flex: 1 1 auto;
+    height: auto;
+    max-height: none;
+    min-height: 0;
+  }
+
+  .ask-content-layout {
+    display: flex;
+    flex: 1 1 auto;
+    min-height: 0;
+  }
+
+  .ask-conversation {
+    flex: 1 1 auto;
+    min-height: 0;
+  }
+
+  .ask-chat {
+    flex: 1 1 auto;
+    min-height: 0;
+    padding-top: 0.75rem;
+  }
+
+  .ask-composer {
+    flex: 0 0 auto;
+  }
+}

@@ -1,0 +1,82 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="158 64 324 246" role="img" aria-label="ArborAI approved face export">
+  <title>ArborAI approved complete face asset</title>
+  <desc>Transparent complete face artwork copied from the approved standalone board without the board background.</desc>
+
+  <defs>
+    <linearGradient id="browFill" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#7ecf62"/>
+      <stop offset="0.5" stop-color="#b5e27d"/>
+      <stop offset="1" stop-color="#d8f5b5"/>
+    </linearGradient>
+    <linearGradient id="upperLidGrad" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#d9f8b6"/>
+      <stop offset="0.38" stop-color="#c6ef9f"/>
+      <stop offset="0.7" stop-color="#a7e07c"/>
+      <stop offset="1" stop-color="#8ad36d"/>
+    </linearGradient>
+    <linearGradient id="irisGrad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#8ad76e"/>
+      <stop offset="0.35" stop-color="#4fb466"/>
+      <stop offset="0.7" stop-color="#1d8f5c"/>
+      <stop offset="1" stop-color="#0d4a39"/>
+    </linearGradient>
+    <radialGradient id="irisGlow" cx="35%" cy="30%" r="70%">
+      <stop offset="0" stop-color="#ebffd4" stop-opacity="0.95"/>
+      <stop offset="0.25" stop-color="#ebffd4" stop-opacity="0.7"/>
+      <stop offset="1" stop-color="#ebffd4" stop-opacity="0"/>
+    </radialGradient>
+    <clipPath id="eyeClip">
+      <path d="M32 83C34 54 53 34 75 29C83 27 87 27 90 27C93 27 97 27 105 29C127 34 146 54 148 83C145 94 136 103 122 109C109 115 100 117 90 117C80 117 71 115 58 109C44 103 35 94 32 83Z"/>
+    </clipPath>
+  </defs>
+
+  <g id="left-eyebrow" transform="translate(166 57) scale(0.6)">
+    <path d="M36 74C46 58 62 48 82 43C98 39 116 39 136 45C153 51 168 62 178 72C164 69 152 68 141 68C128 68 118 69 109 73C99 77 88 80 75 82C62 84 48 83 36 74Z" fill="url(#browFill)" stroke="#1d593b" stroke-width="8" stroke-linejoin="round" stroke-linecap="round"/>
+    <path d="M50 69C62 59 76 52 93 49C111 46 129 48 146 56" fill="none" stroke="#ecfdd9" stroke-width="4.5" stroke-linecap="round" opacity="0.9"/>
+  </g>
+
+  <g id="right-eyebrow" transform="translate(332 57) scale(0.6)">
+    <path d="M36 74C46 58 62 48 82 43C98 39 116 39 136 45C153 51 168 62 178 72C164 69 152 68 141 68C128 68 118 69 109 73C99 77 88 80 75 82C62 84 48 83 36 74Z" fill="url(#browFill)" stroke="#1d593b" stroke-width="8" stroke-linejoin="round" stroke-linecap="round"/>
+    <path d="M50 69C62 59 76 52 93 49C111 46 129 48 146 56" fill="none" stroke="#ecfdd9" stroke-width="4.5" stroke-linecap="round" opacity="0.9"/>
+  </g>
+
+  <g id="left-eye" transform="translate(166 122) scale(0.6)">
+    <path d="M32 83C34 54 53 34 75 29C83 27 87 27 90 27C93 27 97 27 105 29C127 34 146 54 148 83C145 94 136 103 122 109C109 115 100 117 90 117C80 117 71 115 58 109C44 103 35 94 32 83Z" fill="#ffffff" stroke="#1d593b" stroke-width="10" stroke-linejoin="round"/>
+    <g clip-path="url(#eyeClip)">
+      <path d="M36 80C45 57 60 46 90 46C120 46 135 57 144 80L144 38C126 30 108 26 90 26C72 26 54 30 36 38Z" fill="url(#upperLidGrad)" opacity="0.96"/>
+    </g>
+    <g>
+      <circle cx="90" cy="84" r="34" fill="url(#irisGrad)" stroke="#1d593b" stroke-width="8"/>
+      <circle cx="90" cy="84" r="33" fill="url(#irisGlow)"/>
+      <circle cx="90" cy="84" r="15.5" fill="#0b0d11"/>
+      <circle cx="96" cy="78" r="5" fill="#ffffff"/>
+      <circle cx="79" cy="71" r="7.5" fill="#dfffc5" opacity="0.85"/>
+    </g>
+  </g>
+
+  <g id="right-eye" transform="translate(332 122) scale(0.6)">
+    <path d="M32 83C34 54 53 34 75 29C83 27 87 27 90 27C93 27 97 27 105 29C127 34 146 54 148 83C145 94 136 103 122 109C109 115 100 117 90 117C80 117 71 115 58 109C44 103 35 94 32 83Z" fill="#ffffff" stroke="#1d593b" stroke-width="10" stroke-linejoin="round"/>
+    <g clip-path="url(#eyeClip)">
+      <path d="M36 80C45 57 60 46 90 46C120 46 135 57 144 80L144 38C126 30 108 26 90 26C72 26 54 30 36 38Z" fill="url(#upperLidGrad)" opacity="0.96"/>
+    </g>
+    <g>
+      <circle cx="90" cy="84" r="34" fill="url(#irisGrad)" stroke="#1d593b" stroke-width="8"/>
+      <circle cx="90" cy="84" r="33" fill="url(#irisGlow)"/>
+      <circle cx="90" cy="84" r="15.5" fill="#0b0d11"/>
+      <circle cx="96" cy="78" r="5" fill="#ffffff"/>
+      <circle cx="79" cy="71" r="7.5" fill="#dfffc5" opacity="0.85"/>
+    </g>
+  </g>
+
+  <g id="mouth" transform="translate(229 220) scale(0.9100000000000000)">
+    <path d="M12 62 Q120 102 228 62" fill="none" stroke="#361c29" stroke-width="5" stroke-linecap="round"/>
+    <path d="M20 62 L20 92 Q52 112 82 114 Q118 116 148 104 Q176 94 196 80 L196 62" fill="none" stroke="#361c29" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M52 101 Q84 89 102 91 Q120 89 140 101 L140 108 Q120 110 102 110 Q84 110 52 108 Z" fill="#f4a9ba" stroke="#f4a9ba" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M20 62 L20 92 Q52 112 82 114 Q118 116 148 104 Q176 94 196 80 L196 62" fill="none" stroke="#361c29" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+
+  <g id="cheek-marks">
+    <path d="M194 292 C206 278, 206 262, 194 248" fill="none" stroke="#e7a4b1" stroke-width="3" stroke-linecap="round"/>
+    <path d="M446 292 C434 278, 434 262, 446 248" fill="none" stroke="#e7a4b1" stroke-width="3" stroke-linecap="round"/>
+  </g>
+</svg>

@@ -4,6 +4,7 @@ import { useMode } from '../context/ModeContext';
 import { useAuth } from '../context/AuthContext';
 import { useHomeownerAuth } from '../context/HomeownerAuthContext';
 import { apiUrl } from '../utils/apiUrl';
+import ArborAI from '../components/arborai/ArborAI';
 import './AskArborAI.css';
 
 const ASK_ARBOR_AI_STORAGE_KEY = 'arbortag.askArborAi.session.v1';
@@ -569,7 +570,11 @@ export default function AskArborAI() {
 
   return (
     <main className="ask-page">
-      <section className="ask-shell">
+      <div className="ask-stage">
+        <aside className="ask-character-side" aria-label="Sprout">
+          <ArborAI character="sprout" state="idle" size={300} />
+        </aside>
+        <section className="ask-shell">
         <header className="ask-header">
           <div className="ask-header-row">
             <h1>Ask ArborAI</h1>
@@ -580,6 +585,8 @@ export default function AskArborAI() {
           <p>Snap, upload, ask, and get species plus health diagnostics instantly.</p>
         </header>
 
+        <div className="ask-content-layout">
+          <div className="ask-conversation">
         <section className="ask-chat" aria-live="polite" ref={chatRef} onScroll={handleChatScroll}>
           {messages.map((message) => (
             <article
@@ -696,6 +703,8 @@ export default function AskArborAI() {
             </div>
           </div>
         </section>
+          </div>
+        </div>
 
         {attachDialogOpen && (
           <div className="ask-modal-overlay" role="dialog" aria-modal="true" aria-label="Attach scan dialog">
@@ -777,7 +786,8 @@ export default function AskArborAI() {
             </div>
           </div>
         )}
-      </section>
-    </main>
-  );
+</section>
+</div>
+</main>
+);
 }
