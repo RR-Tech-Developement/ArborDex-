@@ -1,0 +1,25 @@
+.arborai-animated {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  overflow: visible;
+  flex-shrink: 0;
+}
+
+.arborai-animated__lottie,
+.arborai-animated__gif {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.arborai-animated__lottie svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.arborai-animated__gif {
+  object-fit: contain;
+}

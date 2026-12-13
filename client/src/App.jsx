@@ -37,6 +37,7 @@ import HomeownerPlantTagRedirect from './pages/HomeownerPlantTagRedirect';
 import HomeownerQrTagOrders from './pages/HomeownerQrTagOrders';
 import HomeownerAskArborAI from './pages/HomeownerAskArborAI';
 import ArborAiDockExperiment from './components/ArborAiDockExperiment'; // TEMPORARY LOCAL EXPERIMENT
+import ArborAIPreview from './components/ArborAIPreview';
 import HomeownerResetPasswordRequest from './pages/HomeownerResetPasswordRequest';
 import HomeownerResetPassword from './pages/HomeownerResetPassword';
 import StaffSignup from './pages/StaffSignup';
@@ -129,6 +130,7 @@ export default function App() {
         <HomeownerAuthProvider>
           <BrowserRouter>
             <Routes>
+              <Route path="/arborai-preview" element={<ArborAIPreview />} />
               {/* Homepage - no navbar */}
               <Route element={<LayoutFooterOnly />}>
                 <Route path="/" element={<Home />} />
@@ -198,3 +200,4 @@ export default function App() {
     </ModeProvider>
   );
 }
+

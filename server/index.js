@@ -479,11 +479,46 @@ function extractLikelyEmail(photo) {
   return '';
 }
 
+function sanitizePublicPhoto(photo = {}) {
+  const first = (photo.photographer_first || '').toString().trim();
+  const last = (photo.photographer_last || '').toString().trim();
+  const legacy = (photo.photographer || '').toString().trim();
+  let legacyName = legacy;
+  const emailStart = legacy.indexOf('<');
+  const emailEnd = emailStart >= 0 ? legacy.indexOf('>', emailStart + 1) : -1;
+  if (emailStart >= 0 && emailEnd > emailStart && legacy.slice(emailStart + 1, emailEnd).includes('@')) {
+    legacyName = (legacy.slice(0, emailStart) + legacy.slice(emailEnd + 1)).trim();
+  }
+  const photographer = [first, last].filter(Boolean).join(' ') ||
+    (legacyName.includes('@') ? '' : legacyName);
+
+  const publicPhoto = {
+    id: photo.id,
+    listing_id: photo.listing_id,
+    url: photo.url,
+    is_main: photo.is_main,
+    winner: photo.winner,
+    staff_uploaded: photo.staff_uploaded,
+    created_at: photo.created_at,
+    photographer,
+  };
+
+  if (
+    photo.show_email_publicly === true &&
+    typeof photo.photographer_email === 'string' &&
+    photo.photographer_email.includes('@')
+  ) {
+    publicPhoto.photographer_email = photo.photographer_email.trim();
+  }
+
+  return publicPhoto;
+}
 function stripOptionalPhotographerFields(row) {
   const {
     photographer_first,
     photographer_last,
     photographer_email,
+    show_email_publicly,
     ...legacyRow
   } = row;
 
@@ -5349,7 +5384,7 @@ api.get('/listings/:id', async (req, res) => {
       return res.status(404).json({ error: "Listing not found" });
     }
 
-    res.json(data);
+    res.json({ ...data, photos: (data.photos || []).map(sanitizePublicPhoto) });
   } catch (err) {
     console.error("Unexpected error fetching listing:", err);
     res.status(500).json({ error: "Unexpected error" });
@@ -5393,7 +5428,7 @@ api.patch('/listings/:id', async (req, res) => {
       return res.status(500).json({ error: "Failed to update listing" });
     }
 
-    res.json(data);
+    res.json({ ...data, photos: (data.photos || []).map(sanitizePublicPhoto) });
   } catch (err) {
     console.error("Unexpected error updating listing:", err);
     res.status(500).json({ error: "Unexpected error" });
@@ -5670,6 +5705,7 @@ api.post('/photos/upload', publicPhotoUploadLimiter, upload.array('photos', 10),
     const firstName = (req.body?.firstName || '').toString().trim();
     const lastName = (req.body?.lastName || '').toString().trim();
     const email = (req.body?.email || '').toString().trim();
+    const showEmailPublicly = req.body?.showEmailPublicly === true || req.body?.showEmailPublicly === 'true';
     const photographerName = [firstName, lastName].filter(Boolean).join(' ').trim();
     const photographer = photographerName && email
       ? `${photographerName} <${email}>`
@@ -5713,6 +5749,7 @@ api.post('/photos/upload', publicPhotoUploadLimiter, upload.array('photos', 10),
         photographer_first: firstName || null,
         photographer_last: lastName || null,
         photographer_email: email || null,
+        show_email_publicly: showEmailPublicly,
       });
     }
 
@@ -5721,7 +5758,7 @@ api.post('/photos/upload', publicPhotoUploadLimiter, upload.array('photos', 10),
       .insert(insertRows)
       .select('*');
 
-    if (insertError && /photographer_(first|last|email)/i.test(insertError.message || '')) {
+    if (insertError && /photographer_(first|last|email)|show_email_publicly/i.test(insertError.message || '')) {
       const legacyRows = insertRows.map(stripOptionalPhotographerFields);
       const retryResult = await writeSupabase
         .from('photos')
@@ -5737,7 +5774,7 @@ api.post('/photos/upload', publicPhotoUploadLimiter, upload.array('photos', 10),
       return res.status(500).json({ error: 'Failed to save photo records' });
     }
 
-    return res.status(201).json({ uploaded: savedPhotos?.length || 0, photos: savedPhotos || [] });
+    return res.status(201).json({ uploaded: savedPhotos?.length || 0, photos: (savedPhotos || []).map(sanitizePublicPhoto) });
   } catch (err) {
     console.error('Unexpected photos/upload error:', err);
     return res.status(500).json({ error: 'Unexpected upload error' });
@@ -5754,6 +5791,7 @@ api.post('/photos', async (req, res) => {
       firstName,
       lastName,
       email,
+      showEmailPublicly,
     } = req.body;
 
     if (!listingId || !url) {
@@ -5768,6 +5806,7 @@ api.post('/photos', async (req, res) => {
       photographer_first: firstName || null,
       photographer_last: lastName || null,
       photographer_email: email || null,
+      show_email_publicly: showEmailPublicly === true || showEmailPublicly === 'true',
     };
 
     let { data, error } = await writeSupabase
@@ -5776,7 +5815,7 @@ api.post('/photos', async (req, res) => {
       .select()
       .single();
 
-    if (error && /photographer_(first|last|email)/i.test(error.message || '')) {
+    if (error && /photographer_(first|last|email)|show_email_publicly/i.test(error.message || '')) {
       const retry = await writeSupabase
         .from('photos')
         .insert([stripOptionalPhotographerFields(insertPayload)])
@@ -5792,7 +5831,7 @@ api.post('/photos', async (req, res) => {
       return res.status(500).json({ error: 'Failed to create photo' });
     }
 
-    res.status(201).json(data);
+    res.status(201).json(sanitizePublicPhoto(data));
   } catch (err) {
     console.error('Unexpected error creating photo:', err);
     res.status(500).json({ error: 'Unexpected error' });
@@ -5828,7 +5867,7 @@ api.patch('/photos/:id/main', requireStaffAction, async (req, res) => {
       return res.status(500).json({ error: 'Failed to set main photo' });
     }
 
-    res.json(updated);
+    res.json({ success: true, id: updated.id });
   } catch (err) {
     console.error('Unexpected error setting main photo:', err);
     res.status(500).json({ error: 'Unexpected error' });
@@ -5885,7 +5924,7 @@ api.patch('/photos/:id/winner', requireStaffAction, async (req, res) => {
       emailResult = { sent: false, reason: 'send_failed' };
     }
 
-    res.json({ ...updated, winner_email: emailResult });
+    res.json({ success: true, id: updated.id, winner_email: emailResult });
   } catch (err) {
     console.error('Unexpected error setting winner photo:', err);
     res.status(500).json({ error: 'Unexpected error' });
@@ -5907,7 +5946,7 @@ api.patch('/photos/:id/approve', requireStaffAction, async (req, res) => {
       return res.status(404).json({ error: 'Photo not found' });
     }
 
-    res.json(updated);
+    res.json({ success: true, id: updated.id });
   } catch (err) {
     console.error('Unexpected error approving photo:', err);
     res.status(500).json({ error: 'Unexpected error' });
