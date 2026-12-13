@@ -41,6 +41,7 @@ export default function Scan() {
     firstName: "",
     lastName: "",
     email: "",
+    showEmailPublicly: false,
   });
 
   const [modalOpen, setModalOpen] = useState(false);
@@ -296,6 +297,7 @@ export default function Scan() {
     formData.append("firstName", photographerInfo.firstName || (isStaff ? "Staff" : ""));
     formData.append("lastName", photographerInfo.lastName || (isStaff ? "Upload" : ""));
     formData.append("email", photographerInfo.email || (isStaff ? "staff@rrtech.dev" : ""));
+    formData.append("showEmailPublicly", photographerInfo.showEmailPublicly ? "true" : "false");
 
     selectedPhotos.forEach((file) => {
       formData.append("photos", file);
@@ -347,6 +349,7 @@ export default function Scan() {
             <>
               <h3>Identify This Tree</h3>
               <p>Scan my QR code.</p>
+
               <button className="btn btn-primary" onClick={() => setModalOpen(false)}>
                 OK
               </button>
@@ -385,6 +388,10 @@ export default function Scan() {
                 }
               />
 
+              <label className="photographer-email-visibility">
+                <input type="checkbox" checked={photographerInfo.showEmailPublicly} onChange={(e) => setPhotographerInfo({ ...photographerInfo, showEmailPublicly: e.target.checked })} />
+                Allow my email address to appear publicly with my approved photo (optional).
+              </label>
               <button className="btn btn-primary" onClick={() => setModalOpen(false)}>
                 Save
               </button>
@@ -543,6 +550,10 @@ export default function Scan() {
                 setPhotographerInfo({ ...photographerInfo, email: e.target.value })
               }
             />
+            <label className="photographer-email-visibility photographer-email-visibility-inline">
+              <input type="checkbox" checked={photographerInfo.showEmailPublicly} onChange={(e) => setPhotographerInfo({ ...photographerInfo, showEmailPublicly: e.target.checked })} />
+              Allow my email address to appear publicly with my approved photo (optional).
+            </label>
           </div>
         )}
 

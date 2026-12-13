@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { useLocation, useParams, useNavigate } from "react-router-dom";
+import { useParams, useNavigate } from "react-router-dom";
 import { useMode } from "../context/ModeContext";
 import { getNeedsAttention } from "../utils/attentionRules";
 import { apiUrl } from "../utils/apiUrl";
@@ -195,11 +195,7 @@ function buildListingQrPayload(listingId) {
   const normalizedId = (listingId || '').toString().trim();
   if (!normalizedId) return '';
 
-  const origin = typeof window !== 'undefined' && window.location?.origin
-    ? window.location.origin
-    : 'https://arbordex.onrender.com';
-
-  return `${origin}/listing/${encodeURIComponent(normalizedId)}`;
+  return `https://arbortag.org/listing/${encodeURIComponent(normalizedId)}`;
 }
 
 function formatDateLabel(value) {
@@ -229,14 +225,11 @@ function buildShortInternalId(listing) {
   return cleaned.slice(0, 8).toUpperCase();
 }
 
-function shouldRedirectToDemoGarden(id) {
-  const normalized = (id || '').toString().trim().toLowerCase();
-  return normalized === 'ed693588-c42c-473b-acc4-f9a51e426d96' || normalized === 'ed693588';
-}
+
 
 export default function TreeDetail() {
   const { id } = useParams();
-  const location = useLocation();
+
   const { mode } = useMode();
   const navigate = useNavigate();
 
@@ -292,12 +285,7 @@ export default function TreeDetail() {
   useEffect(() => {
     let cancelled = false;
 
-    if (location.pathname.startsWith('/tag/') && shouldRedirectToDemoGarden(id)) {
-      navigate('/homeowners/demo-garden', { replace: true });
-      return () => {
-        cancelled = true;
-      };
-    }
+
 
     async function loadTreeData() {
       const data = await fetchListing();
@@ -323,7 +311,7 @@ export default function TreeDetail() {
       cancelled = true;
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [id, location.pathname, mode]);
+  }, [id, mode]);
 
   async function fetchListing() {
     try {
@@ -1103,7 +1091,7 @@ return (
   <div className="section-header-row">
     <h2>Main Photo</h2>
     {mainPhoto && mainPhoto.photographer && (
-      <span className="photo-credit">📸 {mainPhoto.photographer}</span>
+      <span className="photo-credit">📸 {mainPhoto.photographer}{mainPhoto.photographer_email && <><br />{mainPhoto.photographer_email}</>}</span>
     )}
   </div>
 
@@ -1125,7 +1113,7 @@ return (
         <img src={winnerPhoto.url} alt="Winner" className="winner-photo" />
       </div>
       {winnerPhoto.photographer && (
-        <p className="photo-credit">📸 {winnerPhoto.photographer}</p>
+        <p className="photo-credit">📸 {winnerPhoto.photographer}{winnerPhoto.photographer_email && <><br />{winnerPhoto.photographer_email}</>}</p>
       )}
     </div>
   )}
@@ -1330,7 +1318,7 @@ return (
           />
           <div className="gallery-meta">
             {photo.photographer && (
-              <p className="photo-credit">📸 {photo.photographer}</p>
+              <p className="photo-credit">📸 {photo.photographer}{photo.photographer_email && <><br />{photo.photographer_email}</>}</p>
             )}
             <div className="badge-row">
               {photo.is_main && <span className="badge">Main</span>}
@@ -1395,7 +1383,7 @@ return (
           <img src={lightboxPhoto.url} alt="Enlarged" className="lightbox-img" />
           <div className="lightbox-meta">
             {lightboxPhoto.photographer && (
-              <p className="photo-credit">📸 {lightboxPhoto.photographer}</p>
+              <p className="photo-credit">📸 {lightboxPhoto.photographer}{lightboxPhoto.photographer_email && <><br />{lightboxPhoto.photographer_email}</>}</p>
             )}
             <div className="badge-row">
               {lightboxPhoto.is_main && <span className="badge">Main</span>}
@@ -1522,7 +1510,7 @@ return (
   <section className="card section-ai">
     <h2>ArborAI Assistant</h2>
     <p className="ai-subtitle">
-      Ask questions about this tree’s health, environment, or care.  
+      Ask questions about this tree’s health, environment, or care.
       (This chat is specific to this tree and its photos.)
     </p>
     <div className="ai-chat-window">

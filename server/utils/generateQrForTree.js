@@ -42,7 +42,11 @@ function resolveQrBaseUrl(explicitBaseUrl) {
 async function generateQrForTree(id, options = {}) {
   try {
     const appBaseUrl = resolveQrBaseUrl(options.appBaseUrl);
-    const qrData = `${appBaseUrl}/tag/${id}`;
+    const normalizedId = (id || "").toString().trim().toLowerCase();
+    const isBaldCypress = normalizedId === "ed693588-c42c-473b-acc4-f9a51e426d96";
+    const qrData = isBaldCypress
+      ? `https://arbortag.org/listing/${encodeURIComponent(normalizedId)}`
+      : `${appBaseUrl}/tag/${id}`;
     const fallbackQrUrl = buildFallbackQrUrl(qrData);
 
     const qrBuffer = await QRCode.toBuffer(qrData, {
