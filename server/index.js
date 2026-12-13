@@ -483,7 +483,12 @@ function sanitizePublicPhoto(photo = {}) {
   const first = (photo.photographer_first || '').toString().trim();
   const last = (photo.photographer_last || '').toString().trim();
   const legacy = (photo.photographer || '').toString().trim();
-  const legacyName = legacy.replace(/\s*<[^>]*@[^>]*>\s*/g, '').trim();
+  let legacyName = legacy;
+  const emailStart = legacy.indexOf('<');
+  const emailEnd = emailStart >= 0 ? legacy.indexOf('>', emailStart + 1) : -1;
+  if (emailStart >= 0 && emailEnd > emailStart && legacy.slice(emailStart + 1, emailEnd).includes('@')) {
+    legacyName = (legacy.slice(0, emailStart) + legacy.slice(emailEnd + 1)).trim();
+  }
   const photographer = [first, last].filter(Boolean).join(' ') ||
     (legacyName.includes('@') ? '' : legacyName);
 
