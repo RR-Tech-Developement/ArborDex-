@@ -75,6 +75,24 @@ const publicContactLimiter = rateLimit({
   message: { error: 'Too many contact requests. Please wait and try again.' },
 });
 
+const queensPassVerifyLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  max: 5,
+  standardHeaders: true,
+  legacyHeaders: false,
+  keyGenerator: (req) => ipKeyGenerator(req.ip),
+  message: { error: 'Too many Queen\'s Pass attempts. Please wait and try again.' },
+});
+
+const demoGardenWriteLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  max: 20,
+  standardHeaders: true,
+  legacyHeaders: false,
+  keyGenerator: (req) => ipKeyGenerator(req.ip),
+  message: { error: 'Too many demo garden updates. Please wait and try again.' },
+});
+
 function normalizeStoragePrefix(value, fallback = 'upload') {
   const normalized = (value || '')
     .toString()
@@ -407,7 +425,63 @@ General Identification Rules (Both Modes):
 - Only suggest out-of-region species if the photo strongly supports it
 - If uncertain, provide the closest likely match and ask for specific additional photos
 - Never give medical, legal, or chemical-treatment advice`;
+const ARBORAI_NATIONWIDE_TOXICITY_SCOPE = `
+NATIONWIDE POISONOUS-PLANT SAFETY SCREENING
 
+Geographic scope:
+- Screen every plant photograph for potentially poisonous or hazardous plants found throughout North America, regardless of the user's location.
+- Regional familiarity and local species frequency must NEVER exclude a potentially dangerous species from consideration.
+- Southwestern Missouri remains the preferred geographic context for ordinary plant identification, care, pests, and diseases.
+- Poisonous-plant screening is nationwide and operates independently of regional identification preferences.
+
+Initial high-priority poisonous-plant candidates include:
+- Atropa belladonna (Deadly Nightshade / Belladonna)
+- Conium maculatum (Poison Hemlock)
+- Cicuta species (Water Hemlock)
+- Ricinus communis (Castor Bean)
+- Datura species (Jimsonweed and related thornapples)
+- Digitalis species (Foxglove)
+- Nerium oleander (Oleander)
+- Convallaria majalis (Lily of the Valley)
+- Colchicum autumnale (Autumn Crocus)
+- Taxus species (Yew)
+- Toxic Rhododendron and Azalea species
+- Phytolacca americana (Pokeweed)
+
+Additional contact and exposure hazards include:
+- Toxicodendron species (Poison Ivy, Poison Oak, and Poison Sumac)
+- Heracleum mantegazzianum (Giant Hogweed)
+- Pastinaca sativa (Wild Parsnip)
+
+Common indoor and ornamental plants requiring toxicity consideration include:
+- Dieffenbachia
+- Philodendron
+- Epipremnum aureum (Pothos)
+- Caladium
+- Amaryllis
+
+These are initial screening candidates, NOT an exhaustive poisonous-plant database.
+
+Identification and safety rules:
+- Evaluate dangerous species even when they are uncommon, introduced, cultivated, or outside their usual geographic range.
+- Compare visible botanical characteristics against dangerous lookalikes rather than relying on regional probability alone.
+- Do not identify a plant as safe merely because the most likely regional candidate is less toxic.
+- Do not invent identifying characteristics or claim that a dangerous species is present without supporting evidence.
+- If a dangerous species remains a plausible visual match, explicitly communicate the uncertainty and potential danger.
+- Distinguish ingestion toxicity, skin-contact hazards, sap exposure, and animal toxicity.
+- Distinguish mild irritation from severe systemic poisoning and potentially life-threatening toxicity.
+- Never imply that cooking, drying, handling, or removing part of a plant makes it safe unless supported by authoritative species-specific evidence.
+- Never recommend tasting an unidentified plant.
+- Do not provide medical treatment instructions or claim that a photograph can establish whether an exposure is safe.
+
+Safety communication:
+- Clearly identify the potential hazard and the relevant exposure route.
+- Recommend avoiding ingestion and unnecessary contact when a dangerous identification is plausible.
+- Recommend professional plant identification or Poison Control guidance when appropriate.
+- Preserve uncertainty in the species identification while making the safety warning unmistakable.
+
+This safety screening supplements regional botanical expertise; it does not replace it.
+`;
 const HAS_SERVICE_ROLE = Boolean(
   process.env.SUPABASE_URL && process.env.SUPABASE_SERVICE_ROLE_KEY
 );
@@ -842,6 +916,124 @@ function normalizeStringArrayField(value) {
 
 function enforceToxicLookalikeSafety(payload = {}) {
   const next = { ...payload };
+    // Nationwide poisonous-plant registry.
+  // Severity represents ArborAI response priority, not a medical prognosis.
+  const nationwideToxicPlants = [
+    {
+      names: ['Atropa belladonna', 'deadly nightshade', 'belladonna'],
+      severity: 'critical',
+      exposure: 'ingestion',
+      warning: 'Potential deadly nightshade identification. All parts of Atropa belladonna are poisonous if swallowed. Do not ingest; obtain expert identification.'
+    },
+    {
+      names: ['Ricinus communis', 'castor bean', 'castor oil plant'],
+      severity: 'critical',
+      exposure: 'ingestion',
+      warning: 'Potential castor bean identification. The seeds contain highly toxic ricin, particularly when chewed or crushed. Do not ingest or chew seeds.'
+    },
+    {
+      names: ['Digitalis purpurea', 'Digitalis species', 'foxglove'],
+      severity: 'critical',
+      exposure: 'ingestion',
+      warning: 'Potential foxglove identification. All parts can cause serious cardiac poisoning if swallowed. Avoid ingestion and obtain expert identification.'
+    },
+    {
+      names: ['Nerium oleander', 'oleander'],
+      severity: 'critical',
+      exposure: 'ingestion',
+      warning: 'Potential oleander identification. Plant material can cause serious cardiac poisoning if swallowed. Avoid ingestion and obtain expert identification.'
+    },
+    {
+      names: ['Datura stramonium', 'Datura species', 'jimsonweed', 'thornapple'],
+      severity: 'critical',
+      exposure: 'ingestion',
+      warning: 'Potential Datura identification. Plant material, particularly seeds, can cause severe poisoning if swallowed. Do not ingest.'
+    },
+    {
+      names: ['Taxus species', 'Taxus spp', 'yew'],
+      severity: 'critical',
+      exposure: 'ingestion',
+      warning: 'Potential yew identification. Yew plant material and seeds can cause serious poisoning if swallowed. Do not ingest.'
+    },
+    {
+      names: ['Convallaria majalis', 'lily of the valley'],
+      severity: 'critical',
+      exposure: 'ingestion',
+      warning: 'Potential lily-of-the-valley identification. The plant contains cardiac glycosides and can cause serious poisoning if swallowed.'
+    },
+    {
+      names: ['Colchicum autumnale', 'autumn crocus'],
+      severity: 'critical',
+      exposure: 'ingestion',
+      warning: 'Potential autumn crocus identification. Plant material can cause severe poisoning if swallowed. Do not ingest.'
+    },
+    {
+      names: ['Phytolacca americana', 'pokeweed', 'pokeberry'],
+      severity: 'high',
+      exposure: 'ingestion',
+      warning: 'Potential pokeweed identification. Plant parts, particularly roots and berries, can cause poisoning if swallowed. Do not eat unidentified plant material.'
+    },
+    {
+      names: ['Rhododendron species', 'Rhododendron', 'azalea'],
+      severity: 'high',
+      exposure: 'ingestion',
+      warning: 'Potential Rhododendron or azalea identification. These plants can cause poisoning if swallowed. Keep plant material away from children and pets.'
+    }
+  ];
+    const nationwideIdentificationText = [
+    next.species,
+    next.likely_identification,
+  ]
+    .filter(Boolean)
+    .join(' | ')
+    .toLowerCase();
+
+  const matchedNationwideToxicPlant = nationwideToxicPlants.find((plant) =>
+    plant.names.some((name) => {
+      const escapedName = name.toLowerCase().replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+      return new RegExp(`(^|[^a-z])${escapedName}([^a-z]|$)`, 'i')
+        .test(nationwideIdentificationText);
+    })
+  );
+
+  if (matchedNationwideToxicPlant) {
+    const warning = matchedNationwideToxicPlant.warning;
+
+    next.hazards_detected = 'Yes';
+    next.needs_human_inspection = true;
+    next.toxicity_severity = matchedNationwideToxicPlant.severity;
+    next.toxicity_exposure = matchedNationwideToxicPlant.exposure;
+
+    const hazardDetails = normalizeStringArrayField(next.hazard_details);
+    if (!hazardDetails.includes(warning)) {
+      hazardDetails.unshift(warning);
+    }
+    next.hazard_details = Array.from(new Set(hazardDetails));
+
+    const warningSigns = normalizeStringArrayField(next.warning_signs);
+    if (!warningSigns.includes(warning)) {
+      warningSigns.unshift(warning);
+    }
+    next.warning_signs = Array.from(new Set(warningSigns));
+
+    const risks = normalizeStringArrayField(next.risks);
+    if (!risks.includes(warning)) {
+      risks.unshift(warning);
+    }
+    next.risks = Array.from(new Set(risks));
+
+    const recommendations = normalizeStringArrayField(next.recommendations);
+    const recommendation = 'Do not ingest or unnecessarily handle this plant until its identification has been verified by a qualified expert.';
+    if (!recommendations.includes(recommendation)) {
+      recommendations.unshift(recommendation);
+    }
+    next.recommendations = Array.from(new Set(recommendations));
+
+    const existingToxicity = (next.toxicity_info || '').toString().trim();
+    if (!existingToxicity.toLowerCase().includes(warning.toLowerCase())) {
+      next.toxicity_info = `${existingToxicity} ${warning}`.trim();
+    }
+  }
 
   const identificationText = [next.species, next.likely_identification]
     .filter(Boolean)
@@ -2897,7 +3089,7 @@ api.post('/contact', publicContactLimiter, async (req, res) => {
   }
 });
 
-api.post('/demo-garden/queens-pass/verify', async (req, res) => {
+api.post('/demo-garden/queens-pass/verify', queensPassVerifyLimiter, async (req, res) => {
   const { email: configuredEmail, passId: configuredPassId } = getQueensPassConfig();
 
   if (!configuredPassId) {
@@ -2931,7 +3123,7 @@ api.get('/demo-garden/plants', async (_req, res) => {
   }
 });
 
-api.put('/demo-garden/plants', async (req, res) => {
+api.put('/demo-garden/plants', demoGardenWriteLimiter, async (req, res) => {
   try {
     if (!HAS_SERVICE_ROLE) {
       return res.status(503).json({ error: 'Demo garden persistence is not configured on the server.' });
@@ -4463,6 +4655,10 @@ api.post('/homeowners/plants/:id/diagnostics', requireHomeownerAuth, async (req,
 
     const diagnosticsPrompt = `${ARBORAI_REGIONAL_SCOPE}
 
+${ARBORAI_NATIONWIDE_TOXICITY_SCOPE}
+
+  Analyze the provided homeowner plant profile and photos.
+
   Analyze the provided homeowner plant profile and photos. The plant name is a user label or nickname, NOT authoritative identification. The species field is only a weak user hint and may be wrong. Prioritize what is visually present in the photos over user-entered text.
 
   Critical rules:
@@ -5024,7 +5220,19 @@ api.post("/listings", upload.array("photos"), async (req, res) => {
     const treeIdValue = (tree_id || '').toString().trim() || null;
     const managedByValue = (managed_by || '').toString().trim() || null;
     const inspectionStatusValue = (inspection_status || '').toString().trim() || null;
+    const uploadedFiles = Array.isArray(req.files) ? req.files : [];
+    const validatedUploads = [];
 
+    for (const file of uploadedFiles) {
+      try {
+        const validation = await validateRasterImageFile(file);
+        validatedUploads.push({ file, validation });
+      } catch (validationError) {
+        return res.status(400).json({
+          error: validationError.message || 'Invalid image upload',
+        });
+      }
+    }
     const listingInsert = {
       title: title.toString().trim(),
       description,
@@ -5082,33 +5290,30 @@ api.post("/listings", upload.array("photos"), async (req, res) => {
           .eq("id", listing.id);
       }
     }
+    for (let i = 0; i < validatedUploads.length; i++) {
+      const { file, validation } = validatedUploads[i];
+      const filePath = buildGeneratedObjectPath(listing.id, validation.mimeType);
 
-    if (req.files && req.files.length > 0) {
-      for (let i = 0; i < req.files.length; i++) {
-        const file = req.files[i];
-        const filePath = `${listing.id}/${file.originalname}`;
+      const { error: uploadError } = await writeSupabase.storage
+        .from(PHOTO_BUCKET)
+        .upload(filePath, file.buffer, {
+          contentType: validation.mimeType,
+          upsert: false,
+        });
 
-        const { error: uploadError } = await writeSupabase.storage
+      if (!uploadError) {
+        const { data: publicUrlData } = writeSupabase.storage
           .from(PHOTO_BUCKET)
-          .upload(filePath, file.buffer, {
-            contentType: file.mimetype,
-            upsert: true,
-          });
+          .getPublicUrl(filePath);
 
-        if (!uploadError) {
-          const { data: publicUrlData } = writeSupabase.storage
-            .from(PHOTO_BUCKET)
-            .getPublicUrl(filePath);
-
-          await writeSupabase.from("photos").insert([
-            {
-              listing_id: listing.id,
-              url: publicUrlData.publicUrl,
-              is_main: i === 0,
-              staff_uploaded: true,
-            },
-          ]);
-        }
+        await writeSupabase.from("photos").insert([
+          {
+            listing_id: listing.id,
+            url: publicUrlData.publicUrl,
+            is_main: i === 0,
+            staff_uploaded: true,
+          },
+        ]);
       }
     }
 
@@ -6876,6 +7081,8 @@ api.post('/ai/ask-arborai', publicAiAskLimiter, upload.array('photos', 6), async
     }
 
     const identificationSystemPrompt = `${ARBORAI_REGIONAL_SCOPE}
+
+    ${ARBORAI_NATIONWIDE_TOXICITY_SCOPE}
 
   You are performing IMAGE-FIRST identification and diagnostics.
   Ignore user wording biases such as "baby tree", named species guesses, or category assumptions.

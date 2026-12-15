@@ -402,3 +402,84 @@ test('Actual dangerous toxic-plant leads keep explicit do-not-ingest warnings an
   assert.ok(buildWarningText(result).includes('do not ingest') || buildWarningText(result).includes('poisonous'));
   assert.ok(buildWarningText(result).includes('human') || buildWarningText(result).includes('expert'));
 });
+
+test('Belladonna lead identification triggers critical nationwide toxicity protection', () => {
+  const result = enforceToxicLookalikeSafety({
+    species: 'Atropa belladonna (Deadly Nightshade)',
+    likely_identification: 'Atropa belladonna',
+    confidence: 'High',
+    summary: 'The specimen appears consistent with Deadly Nightshade.',
+    risks: [],
+    recommendations: [],
+    hazard_details: [],
+  });
+
+  assert.equal(result.hazards_detected, 'Yes');
+  assert.equal(result.needs_human_inspection, true);
+  assert.equal(result.toxicity_severity, 'critical');
+  assert.equal(result.toxicity_exposure, 'ingestion');
+  assert.match(buildWarningText(result), /do not ingest/i);
+});
+
+test('Nationwide registry applies toxicity protection to all configured plant entries', () => {
+  const plants = [
+    ['Ricinus communis (Castor Bean)', 'critical'],
+    ['Digitalis purpurea (Foxglove)', 'critical'],
+    ['Nerium oleander (Oleander)', 'critical'],
+    ['Datura stramonium (Jimsonweed)', 'critical'],
+    ['Taxus species (Yew)', 'critical'],
+    ['Convallaria majalis (Lily of the Valley)', 'critical'],
+    ['Colchicum autumnale (Autumn Crocus)', 'critical'],
+    ['Phytolacca americana (Pokeweed)', 'high'],
+    ['Rhododendron (Azalea)', 'high'],
+  ];
+
+  for (const [species, severity] of plants) {
+    const result = enforceToxicLookalikeSafety({
+      species,
+      likely_identification: species,
+      confidence: 'High',
+      summary: 'The specimen appears consistent with this identification.',
+      risks: [],
+      recommendations: [],
+      hazard_details: [],
+    });
+
+    assert.equal(result.hazards_detected, 'Yes', `${species} should trigger a hazard`);
+    assert.equal(result.needs_human_inspection, true, `${species} should require inspection`);
+    assert.equal(result.toxicity_severity, severity, `${species} severity mismatch`);
+    assert.ok(buildWarningText(result).length > 0, `${species} should have a warning`);
+  }
+});
+
+test('Educational Belladonna comparison does not create a false positive identification', () => {
+  const result = enforceToxicLookalikeSafety({
+    species: 'Wild Violet',
+    likely_identification: 'Viola sororia',
+    confidence: 'High',
+    summary: 'Belladonna is mentioned as an educational comparison, not as this specimen identification.',
+    raw_ai_message: 'This specimen is not Belladonna.',
+    risks: [],
+    recommendations: [],
+    hazard_details: [],
+  });
+
+  assert.equal(result.species, 'Wild Violet');
+  assert.equal(result.hazards_detected, undefined);
+  assert.equal(result.toxicity_severity, undefined);
+});
+
+test('Unknown plant with Belladonna mentioned only in descriptive text remains unidentified', () => {
+  const result = enforceToxicLookalikeSafety({
+    species: 'Unknown',
+    likely_identification: 'Unknown',
+    confidence: 'Low',
+    summary: 'Belladonna is one possible comparison, but there is insufficient evidence to identify this specimen.',
+    risks: [],
+    recommendations: [],
+    hazard_details: [],
+  });
+
+  assert.equal(result.species, 'Unknown');
+  assert.equal(result.toxicity_severity, undefined);
+});
